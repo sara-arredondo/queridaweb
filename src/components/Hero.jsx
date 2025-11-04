@@ -1,18 +1,13 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import { keyframes } from "@emotion/react";
-import { wrapInteractive } from "./wrapInteractive"; // ✅ ruta + nombre correcto
+import { wrapInteractive } from "./wrapInteractive";
 
 const blink = keyframes`
   0%,49% { opacity: 1; }
   50%,100% { opacity: 0; }
 `;
 
-/**
- * Props nuevas:
- * - titleTargets: [{ key, Svg, onClick }]
- * - lineTargets: [ [..l0..], [..l1..], [..l2..] ]
- */
 export default function Hero({
   scene = "Ext. Oficina – Día",
   titleFull = "Es querida",
@@ -21,10 +16,14 @@ export default function Hero({
   cursorAt = "title",
   indentPx = 200,
   outerRef = null,
-  titleTargets = [],
-  lineTargets = [[], [], []],
+  // targets interactivos
+  titleTargets = [],        // [{ key, src|Svg, onClick }]
+  lineTargets = [[], [], []]// por cada línea
 }) {
   const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
+
+  // Altura de referencia tomada del botón de la LÍNEA 3 (NOTES)
+  const [notesH, setNotesH] = React.useState(null);
 
   return (
     <Box
@@ -39,8 +38,6 @@ export default function Hero({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        border: "none",
-        boxShadow: "0 0 0 1px rgba(0,0,0,.03) inset",
         bgcolor: "transparent",
         p: 0,
       }}
@@ -55,7 +52,7 @@ export default function Hero({
           textAlign: "left",
         }}
       >
-        {/* Escena */}
+        {/* Escena fija */}
         <Typography
           component="p"
           sx={{
@@ -69,7 +66,7 @@ export default function Hero({
           {scene}
         </Typography>
 
-        {/* Título con wrapInteractive */}
+        {/* Título */}
         <Box
           sx={{
             position: "relative",
@@ -82,18 +79,21 @@ export default function Hero({
             fontFamily: mono,
           }}
         >
+          {/* Parte ya tipeada con sustituciones (MANIFIESTO mantiene su tamaño) */}
           <Box component="span" sx={{ fontFamily: mono }}>
             {wrapInteractive(titleTyped, titleTargets, {
               sxWord: { fontFamily: mono },
               sxWrapper: { fontFamily: mono },
-              svgProps: {},
+              // no pasamos lockHeight aquí → tamaño natural del botón del título
             })}
           </Box>
 
+          {/* Resto invisible para mantener el ancho del título */}
           <Box component="span" sx={{ visibility: "hidden" }}>
             {titleFull.slice(titleTyped.length)}
           </Box>
 
+          {/* Cursor en el título */}
           {cursorAt === "title" && (
             <Box
               sx={{
@@ -112,7 +112,7 @@ export default function Hero({
           )}
         </Box>
 
-        {/* Líneas con sangría + wrapInteractive */}
+        {/* Líneas con sangría + botones interactivos */}
         <Box
           sx={{
             display: "grid",
@@ -120,9 +120,9 @@ export default function Hero({
             rowGap: { xs: 0.75, md: 1 },
           }}
         >
-          {["line0", "line1", "line2"].map((key, i) => (
+          {[0, 1, 2].map((i) => (
             <Typography
-              key={key}
+              key={`line-${i}`}
               component="span"
               sx={{
                 gridColumn: "2",
@@ -136,13 +136,29 @@ export default function Hero({
                 fontFamily: mono,
               }}
             >
-              {wrapInteractive(linesTyped[i] || "", lineTargets[i] || [], {
-                sxWord: { fontFamily: mono },
-                sxWrapper: { fontFamily: mono },
-                svgProps: {},
-              })}
+              {wrapInteractive(
+                linesTyped[i] || "",
+                lineTargets[i] || [],
+                // Shared props por línea:
+                i === 2
+                  ? {
+                      // LÍNEA 3 (NOTES): medimos aquí y guardamos la altura
+                      onMeasure: (sz) => {
+                        if (sz?.h && sz.h !== notesH) setNotesH(sz.h);
+                      },
+                      sxWord: { fontFamily: mono },
+                      sxWrapper: { fontFamily: mono },
+                    }
+                  : {
+                      // LÍNEAS 1 y 2: fijamos SOLO la altura para igualar a NOTES
+                      lockHeight: notesH ?? undefined,
+                      sxWord: { fontFamily: mono },
+                      sxWrapper: { fontFamily: mono },
+                    }
+              )}
 
-              {cursorAt === key && (
+              {/* Cursor en líneas */}
+              {cursorAt === `line${i}` && (
                 <Box
                   sx={{
                     position: "absolute",
