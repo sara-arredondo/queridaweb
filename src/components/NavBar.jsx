@@ -119,13 +119,14 @@ export default function NavbarVertical({
             sx: {
               width: NAV_WIDTH,
               boxSizing: "border-box",
-              borderRight: "1px solid rgba(0,0,0,0.1)",
               bgcolor: BG,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "space-between",
               py: 1.25,
+              borderRight: "none",
+              boxShadow: "none",
             },
           }}
           sx={{
@@ -157,7 +158,6 @@ export default function NavbarVertical({
             top: 0,
             width: NAV_WIDTH,
             height: "100dvh",
-            borderRight: "1px solid rgba(0,0,0,0.1)",
             bgcolor: BG,
             display: "flex",
             flexDirection: "column",

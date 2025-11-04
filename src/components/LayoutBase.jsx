@@ -1,14 +1,43 @@
 import * as React from "react";
 import { Box, CssBaseline } from "@mui/material";
-import { Outlet } from "react-router-dom";
 import NavbarVertical, { NAV_WIDTH } from "./NavBar";
+import { Outlet } from "react-router-dom";
 
 export default function LayoutBase() {
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "#F7F3E8", color: "#1c1b1b" }}>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",           // <-- FLEX
+        flexDirection: "row",
+        bgcolor: "#F7F3E8",
+      }}
+    >
       <CssBaseline />
-      <NavbarVertical />
-      <Box component="main" sx={{ ml: `${NAV_WIDTH}px`, p: 2, minHeight: "100dvh" }}>
+
+      {/* Columna izquierda: navbar de ancho fijo */}
+      <Box
+        sx={{
+          width: `${NAV_WIDTH}px`,
+          flex: "0 0 auto",        // no crecer, no encoger
+          position: "sticky",      // se queda visible al hacer scroll
+          top: 0,
+          alignSelf: "stretch",    // alto = contenedor
+        }}
+      >
+        <NavbarVertical />
+      </Box>
+
+      {/* Columna derecha: MAIN ocupa todo el resto */}
+      <Box
+        component="main"
+        sx={{
+          flex: "1 1 auto",        // crecer y encoger
+          minWidth: 0,             // <-- clave en flex para evitar overflow horizontal
+          minHeight: "100vh",
+          overflow: "clip",        // sin barras extra
+        }}
+      >
         <Outlet />
       </Box>
     </Box>
