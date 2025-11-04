@@ -1,108 +1,64 @@
 import React, { useEffect, useRef, useState } from "react";
 import Hero from "./Hero";
-import { useTypewriterBidirectional } from "../hooks/useTypewriterBidirectional";
+import { useTypewriter } from "../hooks/useTypewriter";
 
 export default function HeroTypewriterController() {
   const scene = "Ext. Oficina – Día";
   const title = "Es querida";
   const lines = ["la casi amada", "y la que es amada", "intensamente"];
 
-  const sectionRef = useRef(null);
+  const heroRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [scrollIntent, setScrollIntent] = useState(false);
 
-  // hook reversible (step(+1) escribe, step(-1) borra)
-  const { titleTyped, linesTyped, cursorAt, step, atStart, atEnd } =
-    useTypewriterBidirectional({ title, lines });
+  const { start, phase, activeLine, titleTyped, linesTyped } = useTypewriter({
+    title, lines, speed: 35, startDelay: 300, between: 250,
+  });
 
-  // dirección actual del “motor”: +1 = adelante, -1 = atrás
-  const [dir, setDir] = useState(+1);
-  const engineRef = useRef(null);
-  const lastGestureRef = useRef(0);
-
-  // util: ¿el section está en el viewport?
-  const isSectionVisible = () => {
-    const el = sectionRef.current;
-    if (!el) return false;
-    const r = el.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight;
-  };
-
+  // 1) Detectar intención de scroll aunque no se mueva la página
   useEffect(() => {
-    const TICK_MS = 25;       // velocidad por carácter
-    const INERTIA_MS = 1200;  // cuánta “nafta” dura tras el gesto
-
-    const tick = () => {
-      // corta si no hay “nafta” o si no está visible
-      if (Date.now() - lastGestureRef.current > INERTIA_MS) return;
-      if (!isSectionVisible()) return;
-
-      // frena en extremos
-      if ((dir > 0 && atEnd) || (dir < 0 && atStart)) return;
-
-      step(dir);
-    };
-
-    // inicia/renueva loop
-    const ensureEngine = () => {
-      if (engineRef.current) return;
-      engineRef.current = setInterval(() => {
-        tick();
-        // apaga solo cuando se acaba la inercia
-        if (Date.now() - lastGestureRef.current > INERTIA_MS) {
-          clearInterval(engineRef.current);
-          engineRef.current = null;
-        }
-      }, TICK_MS);
-    };
-
-    // gestos de usuario (funcionan aunque no haya scroll real)
-    const onWheel = (e) => {
-      setDir(e.deltaY > 0 ? +1 : -1);
-      lastGestureRef.current = Date.now();
-      ensureEngine();
-    };
-
-    let lastY = null;
-    const onTouchMove = (e) => {
-      const y = e.touches[0].clientY;
-      if (lastY != null) {
-        const dy = lastY - y; // positivo = “bajar”
-        setDir(dy > 0 ? +1 : -1);
-        lastGestureRef.current = Date.now();
-        ensureEngine();
-      }
-      lastY = y;
-    };
-    const onTouchEnd = () => (lastY = null);
-
-    const onKeyDown = (e) => {
-      const down = ["ArrowDown", "PageDown", "Space"];
-      const up = ["ArrowUp", "PageUp"];
-      if (down.includes(e.code)) setDir(+1);
-      if (up.includes(e.code)) setDir(-1);
-      if (down.includes(e.code) || up.includes(e.code)) {
-        lastGestureRef.current = Date.now();
-        ensureEngine();
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("keydown", onKeyDown);
-
+    const onIntent = () => setScrollIntent(true);
+    // rueda, touch y teclas típicas de scroll
+    window.addEventListener("wheel", onIntent, { passive: true });
+    window.addEventListener("touchmove", onIntent, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowDown","ArrowUp","PageDown","PageUp","Space"].includes(e.code)) onIntent();
+    });
+    // scroll normal por si existe
+    window.addEventListener("scroll", onIntent, { passive: true });
     return () => {
-      clearInterval(engineRef.current);
-      engineRef.current = null;
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onIntent);
+      window.removeEventListener("touchmove", onIntent);
+      window.removeEventListener("scroll", onIntent);
+      window.removeEventListener("keydown", onIntent);
     };
-  }, [dir, step, atStart, atEnd]);
+  }, []);
+
+  // 2) Observar visibilidad del section real
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.1 } // disparar fácil
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // 3) Iniciar solo cuando HAY intención de scroll + el hero es visible
+  useEffect(() => {
+    if (scrollIntent && visible) start();
+  }, [scrollIntent, visible, start]);
+
+  // cursor: en título → luego líneas
+  let cursorAt = "title";
+  if (phase === "lines" && activeLine >= 0) cursorAt = `line${activeLine}`;
+  if (phase === "done") cursorAt = null;
 
   return (
     <Hero
-      outerRef={sectionRef}
+      outerRef={heroRef}          // <<— ref se ancla al section
       scene={scene}
       titleFull={title}
       titleTyped={titleTyped}
