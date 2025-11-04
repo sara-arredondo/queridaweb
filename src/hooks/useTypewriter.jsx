@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Secuencia: titulo → lineas[0] → lineas[1] → lineas[2]
- * start(): comienza la animación (tú decides cuándo llamarlo)
- */
 export function useTypewriter({ title, lines, speed = 35, startDelay = 300, between = 250 }) {
   const [titleTyped, setTitleTyped] = useState("");
   const [linesTyped, setLinesTyped] = useState(["", "", ""]);
@@ -44,7 +40,7 @@ export function useTypewriter({ title, lines, speed = 35, startDelay = 300, betw
             setActiveLine(idx);
             typeText(
               lines[idx],
-              (val) => setLinesTyped((prev) => (prev.map((v, i) => (i === idx ? val : v)))),
+              (val) => setLinesTyped((prev) => prev.map((v, i) => (i === idx ? val : v))),
               () => (idx < lines.length - 1 ? setTimeout(() => run(idx + 1), between) : (setActiveLine(-1), setPhase("done")))
             );
           };
@@ -56,11 +52,5 @@ export function useTypewriter({ title, lines, speed = 35, startDelay = 300, betw
 
   useEffect(() => clearAll, []);
 
-  return {
-    start,
-    phase,
-    activeLine,
-    titleTyped,
-    linesTyped,
-  };
+  return { start, phase, activeLine, titleTyped, linesTyped };
 }

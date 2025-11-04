@@ -7,52 +7,64 @@ export default function HeroTypewriterController() {
   const title = "Es querida";
   const lines = ["la casi amada", "y la que es amada", "intensamente"];
 
-  const rootRef = useRef(null);
+  const heroRef = useRef(null);
   const [visible, setVisible] = useState(false);
+  const [scrollIntent, setScrollIntent] = useState(false);
 
   const { start, phase, activeLine, titleTyped, linesTyped } = useTypewriter({
-    title,
-    lines,
-    speed: 35,
-    startDelay: 300,
-    between: 250,
+    title, lines, speed: 35, startDelay: 300, between: 250,
   });
 
-  // IntersectionObserver: decide cuándo empezar
+  // 1) Detectar intención de scroll aunque no se mueva la página
   useEffect(() => {
-    const el = rootRef.current;
+    const onIntent = () => setScrollIntent(true);
+    // rueda, touch y teclas típicas de scroll
+    window.addEventListener("wheel", onIntent, { passive: true });
+    window.addEventListener("touchmove", onIntent, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowDown","ArrowUp","PageDown","PageUp","Space"].includes(e.code)) onIntent();
+    });
+    // scroll normal por si existe
+    window.addEventListener("scroll", onIntent, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onIntent);
+      window.removeEventListener("touchmove", onIntent);
+      window.removeEventListener("scroll", onIntent);
+      window.removeEventListener("keydown", onIntent);
+    };
+  }, []);
+
+  // 2) Observar visibilidad del section real
+  useEffect(() => {
+    const el = heroRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-        }
-      },
-      { threshold: 0.35 }
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.1 } // disparar fácil
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // 3) Iniciar solo cuando HAY intención de scroll + el hero es visible
   useEffect(() => {
-    if (visible) start();
-  }, [visible, start]);
+    if (scrollIntent && visible) start();
+  }, [scrollIntent, visible, start]);
 
-  // dónde mostrar el cursor
-  let showCursorAt = "titleStart";
-  if (phase === "title") showCursorAt = "titleEnd";
-  else if (phase === "lines" && activeLine >= 0) showCursorAt = `line${activeLine}`;
-  else if (phase === "done") showCursorAt = null;
+  // cursor: en título → luego líneas
+  let cursorAt = "title";
+  if (phase === "lines" && activeLine >= 0) cursorAt = `line${activeLine}`;
+  if (phase === "done") cursorAt = null;
 
   return (
-    <div ref={rootRef}>
-      <Hero
-        scene={scene}
-        titleTyped={titleTyped}
-        linesTyped={linesTyped}
-        showCursorAt={showCursorAt}
-        indentPx={200}
-      />
-    </div>
+    <Hero
+      outerRef={heroRef}          // <<— ref se ancla al section
+      scene={scene}
+      titleFull={title}
+      titleTyped={titleTyped}
+      linesTyped={linesTyped}
+      cursorAt={cursorAt}
+      indentPx={200}
+    />
   );
 }
