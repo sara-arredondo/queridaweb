@@ -124,6 +124,7 @@ export default function Hero({
                 display: "block",
                 whiteSpace: i === 1 ? "nowrap" : "normal",
                 lineHeight: 1.2,
+                fontWeight: 700,
                 letterSpacing: "0.01em",
                 fontSize: { xs: 36, sm: 36, md: 44, lg: 44 },
                 position: "relative",
