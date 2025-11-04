@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import { keyframes } from "@emotion/react";
+import { wrapInteractive } from "./wrapInteractive"; // ✅ ruta + nombre correcto
 
 const blink = keyframes`
   0%,49% { opacity: 1; }
@@ -8,15 +9,9 @@ const blink = keyframes`
 `;
 
 /**
- * Presentacional puro (sin lógica).
- * Props:
- * - scene: string (texto fijo arriba)
- * - titleFull: string (título completo para reservar ancho)
- * - titleTyped: string (progreso del tipeo del título)
- * - linesTyped: [l0, l1, l2] (progreso del tipeo de cada línea)
- * - cursorAt: "title" | "line0" | "line1" | "line2" | null
- * - indentPx: número de píxeles de sangría para las 3 líneas (default 200)
- * - outerRef: ref que se ancla al <section> (lo usa el controller p/ IntersectionObserver)
+ * Props nuevas:
+ * - titleTargets: [{ key, Svg, onClick }]
+ * - lineTargets: [ [..l0..], [..l1..], [..l2..] ]
  */
 export default function Hero({
   scene = "Ext. Oficina – Día",
@@ -26,6 +21,8 @@ export default function Hero({
   cursorAt = "title",
   indentPx = 200,
   outerRef = null,
+  titleTargets = [],
+  lineTargets = [[], [], []],
 }) {
   const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
 
@@ -58,7 +55,7 @@ export default function Hero({
           textAlign: "left",
         }}
       >
-        {/* Escena (FONTEADA) */}
+        {/* Escena */}
         <Typography
           component="p"
           sx={{
@@ -72,7 +69,7 @@ export default function Hero({
           {scene}
         </Typography>
 
-        {/* Título (FONTEADO) */}
+        {/* Título con wrapInteractive */}
         <Box
           sx={{
             position: "relative",
@@ -85,10 +82,18 @@ export default function Hero({
             fontFamily: mono,
           }}
         >
-          <Box component="span">{titleTyped}</Box>
+          <Box component="span" sx={{ fontFamily: mono }}>
+            {wrapInteractive(titleTyped, titleTargets, {
+              sxWord: { fontFamily: mono },
+              sxWrapper: { fontFamily: mono },
+              svgProps: {},
+            })}
+          </Box>
+
           <Box component="span" sx={{ visibility: "hidden" }}>
             {titleFull.slice(titleTyped.length)}
           </Box>
+
           {cursorAt === "title" && (
             <Box
               sx={{
@@ -107,7 +112,7 @@ export default function Hero({
           )}
         </Box>
 
-        {/* Líneas (FONTEADAS) */}
+        {/* Líneas con sangría + wrapInteractive */}
         <Box
           sx={{
             display: "grid",
@@ -131,7 +136,12 @@ export default function Hero({
                 fontFamily: mono,
               }}
             >
-              {linesTyped[i] || ""}
+              {wrapInteractive(linesTyped[i] || "", lineTargets[i] || [], {
+                sxWord: { fontFamily: mono },
+                sxWrapper: { fontFamily: mono },
+                svgProps: {},
+              })}
+
               {cursorAt === key && (
                 <Box
                   sx={{
