@@ -159,7 +159,7 @@ export default function NavbarVertical({
         pt: 2,
         pl: 2,
         pb: 1.25,
-        zIndex: (t) => t.zIndex.modal + 3,
+        zIndex: (t) => t.zIndex.modal + 400,
       }}
     >
       {/* Fila superior: botón + etiqueta horizontal (solo mobile) */}

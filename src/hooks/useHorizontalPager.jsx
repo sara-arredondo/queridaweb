@@ -1,24 +1,21 @@
+// src/hooks/useHorizontalPager.jsx
 import * as React from "react";
 
-/** Easing cubic (easeOut) para el deslizamiento suave */
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-/**
- * useHorizontalPager
- * - Convierte la rueda vertical en desplazamiento horizontal con inercia/easing.
- * - Expone el índice de “página” (0..N-1) y helpers next/prev.
- *
- * @param {React.RefObject<HTMLElement>} ref  contenedor scrolleable horizontal
- * @param {number} pageCount                  cantidad de páginas
- * @param {{dur?:number, factor?:number}} opts  dur(ms) y sensibilidad factor
- */
 export function useHorizontalPager(ref, pageCount = 1, opts = {}) {
   const { dur = 380, factor = 1.15 } = opts;
   const [index, setIndex] = React.useState(0);
+  const [el, setEl] = React.useState(null);
 
-  // motor de inercia
+  // 1) Captura el elemento real justo después del montaje
+  React.useEffect(() => {
+    setEl(ref.current || null);
+  }, []); // <- sin ref.current en deps (no es reactivo)
+
+  // Animador
   const state = React.useRef({
     anim: 0,
     startX: 0,
@@ -27,40 +24,37 @@ export function useHorizontalPager(ref, pageCount = 1, opts = {}) {
   });
 
   const step = React.useCallback(() => {
-    const el = ref.current;
     if (!el) return;
     const s = state.current;
-
     const now = performance.now();
     const t = Math.min(1, (now - s.startTime) / dur);
     const k = easeOutCubic(t);
     el.scrollLeft = s.startX + (s.targetX - s.startX) * k;
-
     if (t < 1) s.anim = requestAnimationFrame(step);
     else s.anim = 0;
-  }, [ref, dur]);
+  }, [el, dur]);
 
-  // rueda vertical → horizontal con easing
+  // 2) Rueda vertical/horizontal -> desplazar X con easing
   React.useEffect(() => {
-    const el = ref.current;
     if (!el) return;
 
     const onWheel = (e) => {
-      if (e.shiftKey) return; // accesibilidad
       const hasOverflow = el.scrollWidth > el.clientWidth;
       if (!hasOverflow) return;
 
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        const s = state.current;
-        const nextTarget = el.scrollLeft + e.deltaY * factor;
+      // elegimos el desplazamiento dominante
+      const dominant = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (dominant === 0) return;
 
-        if (s.anim) cancelAnimationFrame(s.anim);
-        s.startX = el.scrollLeft;
-        s.targetX = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, nextTarget));
-        s.startTime = performance.now();
-        s.anim = requestAnimationFrame(step);
-      }
+      e.preventDefault(); // bloquea scroll del body
+      const s = state.current;
+      const nextTarget = el.scrollLeft + dominant * factor;
+
+      if (s.anim) cancelAnimationFrame(s.anim);
+      s.startX = el.scrollLeft;
+      s.targetX = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, nextTarget));
+      s.startTime = performance.now();
+      s.anim = requestAnimationFrame(step);
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -68,11 +62,10 @@ export function useHorizontalPager(ref, pageCount = 1, opts = {}) {
       el.removeEventListener("wheel", onWheel);
       if (state.current.anim) cancelAnimationFrame(state.current.anim);
     };
-  }, [ref, factor, step]);
+  }, [el, factor, step]);
 
-  // índice actual (aprox. a la página más cercana)
+  // 3) Actualiza índice según scroll
   React.useEffect(() => {
-    const el = ref.current;
     if (!el) return;
 
     let rAF = 0;
@@ -85,16 +78,26 @@ export function useHorizontalPager(ref, pageCount = 1, opts = {}) {
       });
     };
     el.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    onScroll(); // init
+
     return () => {
       el.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(rAF);
     };
-  }, [ref, pageCount]);
+  }, [el, pageCount]);
+
+  // 4) Teclas ← →
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") goBy(+1);
+      if (e.key === "ArrowLeft") goBy(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []); // eslint-disable-line
 
   const goBy = React.useCallback(
     (delta) => {
-      const el = ref.current;
       if (!el) return;
       const s = state.current;
       const pageW = el.clientWidth;
@@ -108,7 +111,7 @@ export function useHorizontalPager(ref, pageCount = 1, opts = {}) {
       s.startTime = performance.now();
       s.anim = requestAnimationFrame(step);
     },
-    [ref, step]
+    [el, step]
   );
 
   return {

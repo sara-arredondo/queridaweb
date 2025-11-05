@@ -1,7 +1,8 @@
 import * as React from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, ThemeProvider, ScopedCssBaseline } from "@mui/material";
 import { NAV_WIDTH } from "../components/NavBar";
 import ManifiestoContainer from "../components/ManifiestoContainer.jsx";
+import { theme } from "../styles/theme";
 
 // Assets
 import Ojo from "../assets/ojo.svg";
@@ -95,6 +96,8 @@ function NavButton({ dir = "next", onClick }) {
 /* ---------- VISTA (montada por el router) ---------- */
 
 export default function Manifiesto() {
+
+  const MONO = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
   // PÁGINA 1 — corazón + poema completo (primer bloque) + rayón saliendo a la derecha
   const page1 = (
     <Box
@@ -122,28 +125,30 @@ export default function Manifiesto() {
       {/* Poema página 1 */}
       <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
         <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
-{`Querer es un verbo con dobleces.
-    No tan liso,
-            no tan plano
-                  como suena.
-          Cuando el cielo está nublado
-                      hay quien dice:
-                  «Quiere llover»,
-                aunque no tenga el menor sentido,
-                    porque solo las locas
-                      quieren correr bajo la lluvia.
-                        Quiere la que desea,
-                                la que tiene la voluntad de lograr algo
-                                  y la que quiere pasivamente desde lejos.
-                                    La que pretende:
-                                                          quiere.
-                                        La que procura:
-                                                          quiere.`}
+          {`                  Querer es un verbo con dobleces.
+                  No tan liso,
+                      no tan plano
+                            como suena.
+                  Cuando el cielo está nublado
+                                hay quien dice:
+                      «Quiere llover»,
+                  aunque no tenga el menor sentido,
+                      porque solo las locas
+                            quieren correr bajo la lluvia.
+                  Quiere la que desea,
+                      la que tiene la voluntad de lograr algo
+                      y la que quiere pasivamente desde lejos.
+                  La que pretende:
+                            quiere.
+                  La que procura:
+                            quiere.
+                  La que oculta: 
+                            quiere.
+            `}
         </Typography>
       </Box>
 
       {/* Rayón que cruza hacia la página 2 */}
-      <SplitImageHalf src={Rayon} alt="Rayón (sale a la derecha)" side="right" width={460} />
     </Box>
   );
 
@@ -153,24 +158,26 @@ export default function Manifiesto() {
       key="p2"
       sx={{ position: "relative", width: "100%", height: "100%", display: "grid", placeItems: "center" }}
     >
-      <Box sx={{ maxWidth: 780, textAlign: "center", lineHeight: 1.5 }}>
+      <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
         <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
-{`La que provoca quiere un golpe ajeno. 
-La que pasa por una pena de amor quiere llorar,
-pero no quiere eso, por supuesto.
-Nada es querido por la austera. 
-Todo, por la ambiciosa.
-La mujer amable: 
-							¡tan querida!  
-Pero también 
-		la del comentario mal intencionado: `}
+          {`          La que provoca quiere un golpe ajeno. 
+          La que pasa por una pena de amor quiere llorar,
+          pero no quiere eso, por supuesto.
+          Nada es querido por la austera. 
+          Todo, por la ambiciosa.
+          La mujer amable: 
+                        ¡tan querida!  
+          Pero también  
+              la del comentario mal intencionado:
+                        ¡tan querida!
+          `}
         </Typography>
       </Box>
 
       {/* Ojo entrando por la izquierda */}
-      <SplitImageHalf src={Ojo} alt="Ojo (entra por la izquierda)" side="left" width={420} />
+      <SplitImageHalf src={Ojo} alt="Ojo (entra por la izquierda)" side="left" width={650} />
       {/* Si quieres que el rayón siga hacia la 3, deja esta línea; si no, quítala */}
-      <SplitImageHalf src={Rayon} alt="Rayón (sale a la derecha)" side="right" width={460} />
+      <SplitImageHalf src={Rayon} alt="Rayón (sale a la derecha)" side="right" width={500} />
     </Box>
   );
 
@@ -195,18 +202,33 @@ Pero también
         </Typography>
       </Box>
 
-      <SplitImageHalf src={Rayon} alt="Rayón (entra por la izquierda)" side="left" width={460} />
     </Box>
   );
 
   // PÁGINA 4 — cierre del poema
   const page4 = (
+  <Box
+    key="p4"
+    sx={{
+      position: "relative",
+      width: "100%",
+      height: "100%",
+      display: "grid",
+      placeItems: "center", // centro exacto
+    }}
+  >
     <Box
-      key="p4"
-      sx={{ position: "relative", width: "100%", height: "100%", display: "grid", placeItems: "center" }}
+      sx={{
+        maxWidth: 640,
+        width: "min(90%, 640px)",
+        textAlign: "left",
+        mx: "auto",
+      }}
     >
-      <Box sx={{ maxWidth: 640, textAlign: "center", mx: "auto" }}>
-        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
+      <Typography
+        component="pre"
+        sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}
+      >
 {`Es querida la puta
 y la novia
 y la esposa
@@ -217,83 +239,98 @@ Y la tristeza
 y la alegría.
 Es querida la casi amada
 y la que es amada intensamente.
-Querida: somos.`}
-        </Typography>
-      </Box>
+Querida: somos.
+Pero nos reconocemos encartadas en esa posición.`}
+      </Typography>
     </Box>
-  );
-
+  </Box>
+);
   const pages = [page1, page2, page3, page4];
   const totalPages = pages.length;
 
   // La vista monta el Container (lógica) vía render-prop
   return (
-    <ManifiestoContainer pageCount={totalPages} options={{ dur: 380, factor: 1.15 }}>
-      {({ scrollerRef, index, next, prev, pageCount }) => (
-        <Box
-          sx={{
-            position: "relative",
-            ml: `${NAV_WIDTH}px`,
-            width: `calc(100vw - ${NAV_WIDTH}px)`,
-            height: "100dvh",
-            overflow: "hidden",
-            bgcolor: "#F7F3E8",
-            color: "#1c1b1b",
-            fontFamily: `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`,
-          }}
-        >
-          {/* Numeración */}
-          <Box
-            sx={{
-              position: "absolute",
-              top: 10,
-              right: 14,
-              fontSize: { xs: 12, md: 14 },
-              letterSpacing: "0.08em",
-              opacity: 0.85,
-              zIndex: 2,
-              userSelect: "none",
-            }}
-          >
-            {`${index + 1}/${pageCount}`}
-          </Box>
+    <ThemeProvider theme={theme}>
+      <ScopedCssBaseline enableColorScheme>
+        <ManifiestoContainer pageCount={totalPages} options={{ dur: 380, factor: 1.15 }}>
+          {({ scrollerRef, index, next, prev, pageCount }) => (
+            <Box
+              sx={{
+                position: "relative",
+                ml: `${NAV_WIDTH}px`,
+                width: `calc(100vw - ${NAV_WIDTH}px)`,
+                height: "100dvh",
+                overflow: "hidden",
+                bgcolor: "#F7F3E8",
+                color: "#1c1b1b",
+                fontFamily: MONO,
+              }}
+            >
+              {/* Numeración */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 10,
+                  right: 14,
+                  fontSize: { xs: 12, md: 14 },
+                  letterSpacing: "0.08em",
+                  opacity: 0.85,
+                  zIndex: 2,
+                  userSelect: "none",
+                }}
+              >
+                {`${index + 1}/${pageCount}`}
+              </Box>
 
-          {/* Scroller horizontal con snap */}
-          <Box
-            ref={scrollerRef}
-            sx={{
-              width: "100%",
-              height: "100%",
-              display: "flex",
-              flexDirection: "row",
-              overflowX: "auto",
-              overflowY: "hidden",
-              scrollSnapType: "x proximity",
-              "&::-webkit-scrollbar": { height: 8 },
-              "&::-webkit-scrollbar-thumb": { background: "rgba(0,0,0,.2)", borderRadius: 8 },
-            }}
-          >
-            {pages.map((node, i) => (
-              <Page key={i}>{node}</Page>
-            ))}
-          </Box>
+              {/* Scroller horizontal con snap */}
+              <Box
+                ref={scrollerRef}
+                sx={{
+                  width: "100%",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "row",
 
-          {/* Flechas desktop (opcional) */}
-          <Box
-            sx={{
-              position: "absolute",
-              bottom: 12,
-              right: 12,
-              display: { xs: "none", md: "flex" },
-              gap: 1,
-              zIndex: 2,
-            }}
-          >
-            <NavButton dir="prev" onClick={prev} />
-            <NavButton dir="next" onClick={next} />
-          </Box>
-        </Box>
-      )}
-    </ManifiestoContainer>
+                  /* Clave para el hook */
+                  overflowX: "auto",
+                  overflowY: "hidden",
+                  overscrollBehaviorX: "contain",   // evita que el scroll se “escape” al body
+
+                  /* UX de arrastre/snap */
+                  scrollSnapType: "x mandatory",
+                  scrollBehavior: "smooth",
+                  WebkitOverflowScrolling: "touch",
+
+                  "&::-webkit-scrollbar": { height: 8 },
+                  "&::-webkit-scrollbar-thumb": {
+                    background: "rgba(0,0,0,.2)",
+                    borderRadius: 8,
+                  },
+                }}
+              >
+                {pages.map((node, i) => (
+                  <Page key={i}>{node}</Page>
+                ))}
+              </Box>
+
+              {/* Flechas desktop (opcional) */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  bottom: 12,
+                  right: 12,
+                  display: { xs: "none", md: "flex" },
+                  gap: 1,
+                  zIndex: 2,
+                }}
+              >
+                <NavButton dir="prev" onClick={prev} />
+                <NavButton dir="next" onClick={next} />
+              </Box>
+            </Box>
+          )}
+        </ManifiestoContainer>
+      </ScopedCssBaseline>
+    </ThemeProvider>
   );
 }
