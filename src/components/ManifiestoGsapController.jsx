@@ -1,50 +1,53 @@
 import * as React from "react";
 import gsap from "gsap";
-import { Observer } from "gsap/Observer";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(Observer);
+gsap.registerPlugin(ScrollTrigger);
 
 export default function ManifiestoGsapController({
   pageCount = 1,
-  factor = 1.15,   // sensibilidad del wheel/drag
-  dur = 0.38,      // easing del avance por tecla/flechas
+  dur = 0.38,
   children,
 }) {
   const scrollerRef = React.useRef(null);
   const [index, setIndex] = React.useState(0);
 
-  // 1) Observer: convierte wheel/touch/drag en scrollLeft (sin pin, sin stacking raro)
+  // Pin + mapea el progreso vertical a scrollLeft
   React.useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
 
-    // evita scroll del body (nosotros desplazamos el contenedor)
-    const obs = Observer.create({
-      target: scroller,
-      type: "wheel,touch,pointer",
-      preventDefault: true,
-      onChange: (self) => {
-        const dominant =
-          Math.abs(self.deltaY) >= Math.abs(self.deltaX) ? self.deltaY : self.deltaX;
-        if (!dominant) return;
-        scroller.scrollLeft = clamp(
-          scroller.scrollLeft + dominant * factor,
-          0,
-          scroller.scrollWidth - scroller.clientWidth
-        );
+    const getMax = () => Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+
+    const st = ScrollTrigger.create({
+      trigger: scroller,
+      start: "top top",
+      end: () => "+=" + getMax(),     // distancia vertical = overflow horizontal
+      scrub: 1,                       // suaviza con el scroll
+      pin: true,                      // deja fija la sección
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        scroller.scrollLeft = self.progress * getMax();
       },
     });
 
-    // cleanup
-    return () => obs.kill();
-  }, [factor]);
+    // refresca al cambiar tamaños
+    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
+    ro.observe(scroller);
 
-  // 2) Actualiza índice cuando el contenedor se desplaza
+    return () => {
+      st.kill();
+      ro.disconnect();
+    };
+  }, []);
+
+  // Calcula el índice actual al desplazarse
   React.useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    let rAF = 0;
 
+    let rAF = 0;
     const onScroll = () => {
       cancelAnimationFrame(rAF);
       rAF = requestAnimationFrame(() => {
@@ -55,15 +58,25 @@ export default function ManifiestoGsapController({
     };
 
     scroller.addEventListener("scroll", onScroll, { passive: true });
-    onScroll(); // init
-
+    onScroll();
     return () => {
       scroller.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(rAF);
     };
   }, [pageCount]);
 
-  // 3) Navegación por flechas ← →
+  // Navegación por flechas (paginado suave)
+  const goBy = React.useCallback((delta) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const pageW = scroller.clientWidth;
+    const target = Math.max(
+      0,
+      Math.min(scroller.scrollWidth - scroller.clientWidth, scroller.scrollLeft + delta * pageW)
+    );
+    gsap.to(scroller, { scrollLeft: target, duration: dur, ease: "power2.out" });
+  }, [dur]);
+
   React.useEffect(() => {
     const onKey = (e) => {
       if (e.key === "ArrowRight") goBy(+1);
@@ -71,27 +84,7 @@ export default function ManifiestoGsapController({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const goBy = React.useCallback(
-    (delta) => {
-      const scroller = scrollerRef.current;
-      if (!scroller) return;
-      const pageW = scroller.clientWidth;
-      const target = clamp(
-        scroller.scrollLeft + delta * pageW,
-        0,
-        scroller.scrollWidth - scroller.clientWidth
-      );
-      gsap.to(scroller, { // animación suave del “paginado”
-        scrollTo: { x: target, autoKill: false },
-        duration: dur,
-        ease: "power2.out",
-      });
-    },
-    [dur]
-  );
+  }, [goBy]);
 
   return children({
     scrollerRef,
@@ -100,9 +93,4 @@ export default function ManifiestoGsapController({
     prev: () => goBy(-1),
     pageCount,
   });
-}
-
-// helpers
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Box, Typography, ThemeProvider, ScopedCssBaseline } from "@mui/material";
-import { NAV_WIDTH } from "../components/NavBar";
+// (quitado import { NAV_WIDTH } ... porque no se usa)
 import ManifiestoGsapController from "../components/ManifiestoGsapController.jsx";
 import { theme } from "../styles/theme";
 
@@ -16,7 +16,7 @@ function Page({ children }) {
     <Box
       component="section"
       sx={{
-        flex: "0 0 100%",
+        flex: "0 0 100%",       // cada “página” ocupa el ancho del main
         width: "100%",
         height: "100%",
         scrollSnapAlign: "start",
@@ -96,9 +96,9 @@ function NavButton({ dir = "next", onClick }) {
 /* ---------- VISTA (montada por el router) ---------- */
 
 export default function Manifiesto() {
-
   const MONO = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
-  // PÁGINA 1 — corazón + poema completo (primer bloque) + rayón saliendo a la derecha
+
+  // PÁGINA 1 — corazón + poema completo (primer bloque)
   const page1 = (
     <Box
       key="p1"
@@ -125,7 +125,7 @@ export default function Manifiesto() {
       {/* Poema página 1 */}
       <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
         <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
-          {`                  Querer es un verbo con dobleces.
+{`                  Querer es un verbo con dobleces.
                   No tan liso,
                       no tan plano
                             como suena.
@@ -147,12 +147,10 @@ export default function Manifiesto() {
             `}
         </Typography>
       </Box>
-
-      {/* Rayón que cruza hacia la página 2 */}
     </Box>
   );
 
-  // PÁGINA 2 — continuación + ojo entrando por la izquierda + (opcional) rayón saliendo a la derecha
+  // PÁGINA 2 — continuación + ojo izquierda + rayón derecha
   const page2 = (
     <Box
       key="p2"
@@ -160,7 +158,7 @@ export default function Manifiesto() {
     >
       <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
         <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
-          {`          La que provoca quiere un golpe ajeno. 
+{`          La que provoca quiere un golpe ajeno. 
           La que pasa por una pena de amor quiere llorar,
           pero no quiere eso, por supuesto.
           Nada es querido por la austera. 
@@ -170,18 +168,18 @@ export default function Manifiesto() {
           Pero también  
               la del comentario mal intencionado:
                         ¡tan querida!
-          `}
+`}
         </Typography>
       </Box>
 
       {/* Ojo entrando por la izquierda */}
       <SplitImageHalf src={Ojo} alt="Ojo (entra por la izquierda)" side="left" width={650} />
-      {/* Si quieres que el rayón siga hacia la 3, deja esta línea; si no, quítala */}
+      {/* Rayón saliendo a la derecha */}
       <SplitImageHalf src={Rayon} alt="Rayón (sale a la derecha)" side="right" width={500} />
     </Box>
   );
 
-  // PÁGINA 3 — placeholder Three.js + rayón entrando por la izquierda
+  // PÁGINA 3 — placeholder Three.js
   const page3 = (
     <Box
       key="p3"
@@ -201,34 +199,30 @@ export default function Manifiesto() {
           Aquí irá el círculo de palabras interactivo (Three.js).
         </Typography>
       </Box>
-
     </Box>
   );
 
   // PÁGINA 4 — cierre del poema
   const page4 = (
-  <Box
-    key="p4"
-    sx={{
-      position: "relative",
-      width: "100%",
-      height: "100%",
-      display: "grid",
-      placeItems: "center", // centro exacto
-    }}
-  >
     <Box
+      key="p4"
       sx={{
-        maxWidth: 640,
-        width: "min(90%, 640px)",
-        textAlign: "left",
-        mx: "auto",
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        display: "grid",
+        placeItems: "center",
       }}
     >
-      <Typography
-        component="pre"
-        sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}
+      <Box
+        sx={{
+          maxWidth: 640,
+          width: "min(90%, 640px)",
+          textAlign: "left",
+          mx: "auto",
+        }}
       >
+        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
 {`Es querida la puta
 y la novia
 y la esposa
@@ -241,93 +235,80 @@ Es querida la casi amada
 y la que es amada intensamente.
 Querida: somos.
 Pero nos reconocemos encartadas en esa posición.`}
-      </Typography>
+        </Typography>
+      </Box>
     </Box>
-  </Box>
-);
+  );
+
   const pages = [page1, page2, page3, page4];
-  const totalPages = pages.length;
 
-  // La vista monta el Container (lógica) vía render-prop
   return (
-   <ThemeProvider theme={theme}>
-  <ScopedCssBaseline enableColorScheme>
-    <ManifiestoGsapController pageCount={pages.length} factor={1.15} dur={0.38}>
-      {({ scrollerRef, index, next, prev, pageCount }) => (
-        <Box
-          sx={{
-            position: "relative",
-            width: "100%",
-            height: "100dvh",
-            overflow: "hidden",
-            bgcolor: "#F7F3E8",
-            color: "#1c1b1b",
-            fontFamily: `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`,
-          }}
-        >
-          {/* Numeración */}
-          <Box
-            sx={{
-              position: "absolute",
-              top: 10,
-              right: 14,
-              fontSize: { xs: 12, md: 14 },
-              letterSpacing: "0.08em",
-              opacity: 0.85,
-              zIndex: 2,
-              userSelect: "none",
-            }}
-          >
-            {`${index + 1}/${pageCount}`}
-          </Box>
+    <ThemeProvider theme={theme}>
+      <ScopedCssBaseline enableColorScheme>
+        <ManifiestoGsapController pageCount={pages.length} dur={0.38}>
+          {({ scrollerRef, index, next, prev, pageCount }) => (
+            <Box
+              ref={scrollerRef} // ← el pin y el mapeo vertical→horizontal viven aquí
+              sx={{
+                position: "relative",
+                width: "100%",
+                height: "100dvh",
+                overflow: "hidden",     // no barras; ScrollTrigger controla el avance
+                bgcolor: "#F7F3E8",
+                color: "#1c1b1b",
+                fontFamily: MONO,
+              }}
+            >
+              {/* Numeración */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 10,
+                  right: 14,
+                  fontSize: { xs: 12, md: 14 },
+                  letterSpacing: "0.08em",
+                  opacity: 0.85,
+                  zIndex: 2,
+                  userSelect: "none",
+                }}
+              >
+                {`${index + 1}/${pageCount}`}
+              </Box>
 
-          {/* Scroller horizontal con snap (igual al tuyo) */}
-          <Box
-            ref={scrollerRef}
-            sx={{
-              width: "100%",
-              height: "100%",
-              display: "flex",
-              flexDirection: "row",
+              {/* TRACK horizontal */}
+              <Box
+                sx={{
+                  height: "100%",
+                  width: "max-content",
+                  display: "flex",
+                  alignItems: "stretch",
+                  // snap opcional si usas teclas/flechas
+                  scrollSnapType: "x mandatory",
+                }}
+              >
+                {pages.map((node, i) => (
+                  <Page key={i}>{node}</Page>
+                ))}
+              </Box>
 
-              overflowX: "auto",
-              overflowY: "hidden",
-              overscrollBehaviorX: "contain",
-
-              scrollSnapType: "x mandatory",
-              scrollBehavior: "smooth",
-              WebkitOverflowScrolling: "touch",
-
-              "&::-webkit-scrollbar": { height: 8 },
-              "&::-webkit-scrollbar-thumb": {
-                background: "rgba(0,0,0,.2)",
-                borderRadius: 8,
-              },
-            }}
-          >
-            {pages.map((node, i) => (
-              <Page key={i}>{node}</Page>
-            ))}
-          </Box>
-
-          {/* Flechas desktop */}
-          <Box
-            sx={{
-              position: "absolute",
-              bottom: 12,
-              right: 12,
-              display: { xs: "none", md: "flex" },
-              gap: 1,
-              zIndex: 2,
-            }}
-          >
-            <NavButton dir="prev" onClick={prev} />
-            <NavButton dir="next" onClick={next} />
-          </Box>
-        </Box>
-      )}
-    </ManifiestoGsapController>
-  </ScopedCssBaseline>
-</ThemeProvider>
+              {/* Flechas desktop */}
+              <Box
+                sx={{
+                  position: "absolute",
+                  bottom: 12,
+                  right: 12,
+                  display: { xs: "none", md: "flex" },
+                  gap: 1,
+                  zIndex: 2,
+                }}
+              >
+                <NavButton dir="prev" onClick={prev} />
+                <NavButton dir="next" onClick={next} />
+              </Box>
+            </Box>
+          )}
+        </ManifiestoGsapController>
+      </ScopedCssBaseline>
+    </ThemeProvider>
   );
 }
