@@ -257,8 +257,7 @@ Pero nos reconocemos encartadas en esa posición.`}
         <Box
           sx={{
             position: "relative",
-            ml: `${NAV_WIDTH}px`,
-            width: `calc(100vw - ${NAV_WIDTH}px)`,
+            width: "100%",
             height: "100dvh",
             overflow: "hidden",
             bgcolor: "#F7F3E8",
