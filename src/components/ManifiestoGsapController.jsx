@@ -1,79 +1,108 @@
 import * as React from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Observer } from "gsap/Observer";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(Observer);
 
-/**
- * ManifiestoGsapController
- * - Convierte el scroll vertical en desplazamiento horizontal (translateX del track)
- * - Pin del viewport, scrub suave y snap por página
- * - Render-prop: entrega refs y el índice actual
- */
 export default function ManifiestoGsapController({
   pageCount = 1,
-  snap = true,   // true = snap por página
-  scrub = 1,     // 1 = fricción/velocidad "media" (0.6–1.4 recomendado)
+  factor = 1.15,   // sensibilidad del wheel/drag
+  dur = 0.38,      // easing del avance por tecla/flechas
   children,
 }) {
-  const viewportRef = React.useRef(null); // contenedor alto=100vh que se "pinnea"
-  const trackRef = React.useRef(null);    // fila flex con las páginas (slides)
+  const scrollerRef = React.useRef(null);
   const [index, setIndex] = React.useState(0);
 
+  // 1) Observer: convierte wheel/touch/drag en scrollLeft (sin pin, sin stacking raro)
   React.useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!viewport || !track) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
 
-    const ctx = gsap.context(() => {
-      // Asegura layout horizontal (por si estilo externo cambia)
-      gsap.set(track, { display: "flex", height: "100%" });
-      gsap.set(track.children, { flex: "0 0 100%", height: "100%" });
+    // evita scroll del body (nosotros desplazamos el contenedor)
+    const obs = Observer.create({
+      target: scroller,
+      type: "wheel,touch,pointer",
+      preventDefault: true,
+      onChange: (self) => {
+        const dominant =
+          Math.abs(self.deltaY) >= Math.abs(self.deltaX) ? self.deltaY : self.deltaX;
+        if (!dominant) return;
+        scroller.scrollLeft = clamp(
+          scroller.scrollLeft + dominant * factor,
+          0,
+          scroller.scrollWidth - scroller.clientWidth
+        );
+      },
+    });
 
-      // Distancia horizontal total a desplazar
-      const getMaxX = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+    // cleanup
+    return () => obs.kill();
+  }, [factor]);
 
-      // Animación: x 0 → -getMaxX()
-      const tween = gsap.to(track, {
-        x: () => -getMaxX(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: viewport,
-          start: "top top",
-          end: () => "+=" + getMaxX(),     // largo del scroll vertical
-          scrub,                           // suavidad de seguimiento
-          pin: true,                       // fija el viewport
-          anticipatePin: 1,
-          invalidateOnRefresh: true,       // recalcula en resize
-          snap: snap && pageCount > 1 ? 1 / (pageCount - 1) : false,
-          onUpdate: (self) => {
-            const i = Math.round(self.progress * (pageCount - 1));
-            setIndex(i);
-          },
-        },
+  // 2) Actualiza índice cuando el contenedor se desplaza
+  React.useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    let rAF = 0;
+
+    const onScroll = () => {
+      cancelAnimationFrame(rAF);
+      rAF = requestAnimationFrame(() => {
+        const w = scroller.clientWidth || 1;
+        const i = Math.round(scroller.scrollLeft / w);
+        setIndex(Math.max(0, Math.min(pageCount - 1, i)));
       });
+    };
 
-      return () => {
-        tween?.scrollTrigger?.kill();
-        tween?.kill();
-        ScrollTrigger.refresh();
-      };
-    }, viewport);
-
-    // Recalcular cuando cambian tamaños (responsive / imágenes)
-    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
-    ro.observe(viewport);
-    ro.observe(track);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    onScroll(); // init
 
     return () => {
-      ro.disconnect();
-      ctx.revert();
+      scroller.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(rAF);
     };
-  }, [pageCount, scrub, snap]);
+  }, [pageCount]);
+
+  // 3) Navegación por flechas ← →
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") goBy(+1);
+      if (e.key === "ArrowLeft") goBy(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const goBy = React.useCallback(
+    (delta) => {
+      const scroller = scrollerRef.current;
+      if (!scroller) return;
+      const pageW = scroller.clientWidth;
+      const target = clamp(
+        scroller.scrollLeft + delta * pageW,
+        0,
+        scroller.scrollWidth - scroller.clientWidth
+      );
+      gsap.to(scroller, { // animación suave del “paginado”
+        scrollTo: { x: target, autoKill: false },
+        duration: dur,
+        ease: "power2.out",
+      });
+    },
+    [dur]
+  );
 
   return children({
-    viewportRef,
-    trackRef,
+    scrollerRef,
     index,
+    next: () => goBy(+1),
+    prev: () => goBy(-1),
+    pageCount,
   });
+}
+
+// helpers
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
 }

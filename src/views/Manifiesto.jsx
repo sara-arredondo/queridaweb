@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Box, Typography, ThemeProvider, ScopedCssBaseline } from "@mui/material";
 import { NAV_WIDTH } from "../components/NavBar";
-import ManifiestoContainer from "../components/ManifiestoContainer.jsx";
+import ManifiestoGsapController from "../components/ManifiestoGsapController.jsx";
 import { theme } from "../styles/theme";
 
 // Assets
@@ -250,87 +250,85 @@ Pero nos reconocemos encartadas en esa posición.`}
 
   // La vista monta el Container (lógica) vía render-prop
   return (
-    <ThemeProvider theme={theme}>
-      <ScopedCssBaseline enableColorScheme>
-        <ManifiestoContainer pageCount={totalPages} options={{ dur: 380, factor: 1.15 }}>
-          {({ scrollerRef, index, next, prev, pageCount }) => (
-            <Box
-              sx={{
-                position: "relative",
-                ml: `${NAV_WIDTH}px`,
-                width: `calc(100vw - ${NAV_WIDTH}px)`,
-                height: "100dvh",
-                overflow: "hidden",
-                bgcolor: "#F7F3E8",
-                color: "#1c1b1b",
-                fontFamily: MONO,
-              }}
-            >
-              {/* Numeración */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 10,
-                  right: 14,
-                  fontSize: { xs: 12, md: 14 },
-                  letterSpacing: "0.08em",
-                  opacity: 0.85,
-                  zIndex: 2,
-                  userSelect: "none",
-                }}
-              >
-                {`${index + 1}/${pageCount}`}
-              </Box>
+   <ThemeProvider theme={theme}>
+  <ScopedCssBaseline enableColorScheme>
+    <ManifiestoGsapController pageCount={pages.length} factor={1.15} dur={0.38}>
+      {({ scrollerRef, index, next, prev, pageCount }) => (
+        <Box
+          sx={{
+            position: "relative",
+            ml: `${NAV_WIDTH}px`,
+            width: `calc(100vw - ${NAV_WIDTH}px)`,
+            height: "100dvh",
+            overflow: "hidden",
+            bgcolor: "#F7F3E8",
+            color: "#1c1b1b",
+            fontFamily: `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`,
+          }}
+        >
+          {/* Numeración */}
+          <Box
+            sx={{
+              position: "absolute",
+              top: 10,
+              right: 14,
+              fontSize: { xs: 12, md: 14 },
+              letterSpacing: "0.08em",
+              opacity: 0.85,
+              zIndex: 2,
+              userSelect: "none",
+            }}
+          >
+            {`${index + 1}/${pageCount}`}
+          </Box>
 
-              {/* Scroller horizontal con snap */}
-              <Box
-                ref={scrollerRef}
-                sx={{
-                  width: "100%",
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "row",
+          {/* Scroller horizontal con snap (igual al tuyo) */}
+          <Box
+            ref={scrollerRef}
+            sx={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              flexDirection: "row",
 
-                  /* Clave para el hook */
-                  overflowX: "auto",
-                  overflowY: "hidden",
-                  overscrollBehaviorX: "contain",   // evita que el scroll se “escape” al body
+              overflowX: "auto",
+              overflowY: "hidden",
+              overscrollBehaviorX: "contain",
 
-                  /* UX de arrastre/snap */
-                  scrollSnapType: "x mandatory",
-                  scrollBehavior: "smooth",
-                  WebkitOverflowScrolling: "touch",
+              scrollSnapType: "x mandatory",
+              scrollBehavior: "smooth",
+              WebkitOverflowScrolling: "touch",
 
-                  "&::-webkit-scrollbar": { height: 8 },
-                  "&::-webkit-scrollbar-thumb": {
-                    background: "rgba(0,0,0,.2)",
-                    borderRadius: 8,
-                  },
-                }}
-              >
-                {pages.map((node, i) => (
-                  <Page key={i}>{node}</Page>
-                ))}
-              </Box>
+              "&::-webkit-scrollbar": { height: 8 },
+              "&::-webkit-scrollbar-thumb": {
+                background: "rgba(0,0,0,.2)",
+                borderRadius: 8,
+              },
+            }}
+          >
+            {pages.map((node, i) => (
+              <Page key={i}>{node}</Page>
+            ))}
+          </Box>
 
-              {/* Flechas desktop (opcional) */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  bottom: 12,
-                  right: 12,
-                  display: { xs: "none", md: "flex" },
-                  gap: 1,
-                  zIndex: 2,
-                }}
-              >
-                <NavButton dir="prev" onClick={prev} />
-                <NavButton dir="next" onClick={next} />
-              </Box>
-            </Box>
-          )}
-        </ManifiestoContainer>
-      </ScopedCssBaseline>
-    </ThemeProvider>
+          {/* Flechas desktop */}
+          <Box
+            sx={{
+              position: "absolute",
+              bottom: 12,
+              right: 12,
+              display: { xs: "none", md: "flex" },
+              gap: 1,
+              zIndex: 2,
+            }}
+          >
+            <NavButton dir="prev" onClick={prev} />
+            <NavButton dir="next" onClick={next} />
+          </Box>
+        </Box>
+      )}
+    </ManifiestoGsapController>
+  </ScopedCssBaseline>
+</ThemeProvider>
   );
 }

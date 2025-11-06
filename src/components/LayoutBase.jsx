@@ -22,6 +22,7 @@ export default function LayoutBase() {
           flex: "0 0 auto",        // no crecer, no encoger
           position: "sticky",      // se queda visible al hacer scroll
           top: 0,
+          zIndex: (theme) => theme.zIndex.drawer + 2,
           alignSelf: "stretch",    // alto = contenedor
         }}
       >
