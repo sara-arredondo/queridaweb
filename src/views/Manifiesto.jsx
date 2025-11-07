@@ -246,7 +246,13 @@ Pero nos reconocemos encartadas en esa posición.`}
   return (
     <ThemeProvider theme={theme}>
       <ScopedCssBaseline enableColorScheme>
-        <ManifiestoGsapController pageCount={pages.length} dur={0.38}>
+        <ManifiestoGsapController
+          pageCount={pages.length}
+          friction={0.93} 
+          factor={1.35}
+          dur={0.42}
+          snap
+        >
           {({ scrollerRef, index, next, prev, pageCount }) => (
             <Box
               ref={scrollerRef} // ← el pin y el mapeo vertical→horizontal viven aquí
@@ -289,7 +295,7 @@ Pero nos reconocemos encartadas en esa posición.`}
                   display: "flex",
                   alignItems: "stretch",
                   // snap opcional si usas teclas/flechas
-                  scrollSnapType: "x mandatory",
+                  scrollSnapType: "none",
                 }}
               >
                 {pages.map((node, i) => (

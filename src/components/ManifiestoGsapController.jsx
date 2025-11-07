@@ -4,42 +4,118 @@ import { Observer } from "gsap/Observer";
 
 gsap.registerPlugin(Observer);
 
+/**
+ * Inercia horizontal con física simple (velocidad + fricción) y snap a página.
+ */
 export default function ManifiestoGsapController({
   pageCount = 1,
-  factor = 1.15,   // sensibilidad del wheel/drag
-  dur = 0.38,      // easing del avance por tecla/flechas
+  factor = 1.25,     // ganancia de entrada (rueda/drag)
+  dur = 0.42,        // duración del snap por teclas/flechas
+  friction = 0.92,   // 0.86–0.97 (↑ = más inercia)
+  snap = true,       // encender/apagar snap automático al soltar
+  snapThreshold = 0.35, // umbral de |vel| para activar snap
+  edgeDamp = 0.35,   // amortigua la velocidad al tocar bordes
   children,
 }) {
   const scrollerRef = React.useRef(null);
   const [index, setIndex] = React.useState(0);
 
-  // 1) Observer: convierte wheel/touch/drag en scrollLeft (sin pin, sin stacking raro)
+  const velRef = React.useRef(0);
+  const tickingRef = React.useRef(false);
+  const rafRef = React.useRef(0);
+
+  const stopTick = React.useCallback(() => {
+    tickingRef.current = false;
+    cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  const tick = React.useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) { stopTick(); return; }
+
+    // integrar velocidad con fricción
+    let v = velRef.current * friction;
+
+    // ¿paramos e “imantamos” a la página?
+    if (Math.abs(v) < snapThreshold) {
+      velRef.current = 0;
+      if (snap) {
+        const w = scroller.clientWidth || 1;
+        const targetIndex = Math.round(scroller.scrollLeft / w);
+        const target = clamp(targetIndex * w, 0, scroller.scrollWidth - w);
+        if (Math.abs(scroller.scrollLeft - target) > 1) {
+          gsap.to(scroller, {
+            scrollLeft: target,
+            duration: 0.45,
+            ease: "power2.out",
+            onUpdate: () => {
+              const i = Math.round(scroller.scrollLeft / w);
+              setIndex(clamp(i, 0, pageCount - 1));
+            },
+            onComplete: () => {
+              const i = Math.round(scroller.scrollLeft / w);
+              setIndex(clamp(i, 0, pageCount - 1));
+            },
+          });
+        }
+      }
+      stopTick();
+      return;
+    }
+
+    velRef.current = v;
+
+    const maxX = scroller.scrollWidth - scroller.clientWidth;
+    const next = clamp(scroller.scrollLeft + v, 0, maxX);
+
+    if (next === 0 || next === maxX) {
+      velRef.current *= edgeDamp; // amortiguador en bordes
+    }
+
+    scroller.scrollLeft = next;
+
+    // actualizar índice “barato”
+    const w = scroller.clientWidth || 1;
+    const i = Math.round(scroller.scrollLeft / w);
+    setIndex(clamp(i, 0, pageCount - 1));
+
+    rafRef.current = requestAnimationFrame(tick);
+  }, [friction, snap, snapThreshold, pageCount, stopTick]);
+
+  // Observer: rueda/touch/drag -> sumar velocidad e iniciar loop
   React.useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
 
-    // evita scroll del body (nosotros desplazamos el contenedor)
+    const kick = () => {
+      if (!tickingRef.current) {
+        tickingRef.current = true;
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
     const obs = Observer.create({
       target: scroller,
       type: "wheel,touch,pointer",
-      preventDefault: true,
+      preventDefault: true,     // capturamos el gesto
       onChange: (self) => {
         const dominant =
           Math.abs(self.deltaY) >= Math.abs(self.deltaX) ? self.deltaY : self.deltaX;
         if (!dominant) return;
-        scroller.scrollLeft = clamp(
-          scroller.scrollLeft + dominant * factor,
-          0,
-          scroller.scrollWidth - scroller.clientWidth
-        );
+        velRef.current += dominant * factor;
+        kick();
       },
     });
 
-    // cleanup
-    return () => obs.kill();
-  }, [factor]);
+    return () => {
+      obs.kill();
+      stopTick();
+    };
+  }, [factor, tick, stopTick]);
 
-  // 2) Actualiza índice cuando el contenedor se desplaza
+  // Mantener índice sincronizado en scroll/tweens
   React.useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -63,46 +139,41 @@ export default function ManifiestoGsapController({
     };
   }, [pageCount]);
 
-  // 3) Navegación por flechas ← →
+  const goToIndex = React.useCallback((nextIndex) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    stopTick();
+    velRef.current = 0;
+    const w = scroller.clientWidth || 1;
+    const clamped = clamp(nextIndex, 0, pageCount - 1);
+    const target = clamped * w;
+    gsap.to(scroller, {
+      scrollLeft: target,       // sin ScrollToPlugin
+      duration: dur,
+      ease: "power2.out",
+      onUpdate: () => {
+        const i = Math.round(scroller.scrollLeft / w);
+        setIndex(Math.max(0, Math.min(pageCount - 1, i)));
+      },
+      onComplete: () => setIndex(clamped),
+    });
+  }, [dur, pageCount, stopTick]);
+
+  // Teclado ← →
   React.useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "ArrowRight") goBy(+1);
-      if (e.key === "ArrowLeft") goBy(-1);
+      if (e.key === "ArrowRight") goToIndex(index + 1);
+      if (e.key === "ArrowLeft") goToIndex(index - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const goBy = React.useCallback(
-    (delta) => {
-      const scroller = scrollerRef.current;
-      if (!scroller) return;
-      const pageW = scroller.clientWidth;
-      const target = clamp(
-        scroller.scrollLeft + delta * pageW,
-        0,
-        scroller.scrollWidth - scroller.clientWidth
-      );
-      gsap.to(scroller, { // animación suave del “paginado”
-        scrollTo: { x: target, autoKill: false },
-        duration: dur,
-        ease: "power2.out",
-      });
-    },
-    [dur]
-  );
+  }, [index, goToIndex]);
 
   return children({
     scrollerRef,
     index,
-    next: () => goBy(+1),
-    prev: () => goBy(-1),
+    next: () => goToIndex(index + 1),
+    prev: () => goToIndex(index - 1),
     pageCount,
   });
-}
-
-// helpers
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
 }
