@@ -123,27 +123,28 @@ export default function Manifiesto() {
       />
 
       {/* Poema página 1 */}
-      <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
-        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
-{`                  Querer es un verbo con dobleces.
-                  No tan liso,
-                      no tan plano
-                            como suena.
-                  Cuando el cielo está nublado
-                                hay quien dice:
-                      «Quiere llover»,
-                  aunque no tenga el menor sentido,
-                      porque solo las locas
-                            quieren correr bajo la lluvia.
-                  Quiere la que desea,
-                      la que tiene la voluntad de lograr algo
-                      y la que quiere pasivamente desde lejos.
-                  La que pretende:
-                            quiere.
-                  La que procura:
-                            quiere.
-                  La que oculta: 
-                            quiere.
+      <Box sx={{ maxWidth: 850, textAlign: "left", lineHeight: 1.5 }}>
+        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 20, md: 22 }, whiteSpace: "pre-wrap" }}>
+          {`          
+            Querer es un verbo con dobleces.
+            No tan liso,
+                    no tan plano
+                        como suena.
+            Cuando el cielo está nublado
+                              hay quien dice:
+                    «Quiere llover»,
+            aunque no tenga el menor sentido,
+                    porque solo las locas
+                        quieren correr bajo la lluvia.
+            Quiere la que desea,
+                    la que tiene la voluntad de lograr algo
+                    y la que quiere pasivamente desde lejos.
+            La que pretende:
+                        quiere.
+            La que procura:
+                        quiere.
+            La que oculta: 
+                        quiere.
             `}
         </Typography>
       </Box>
@@ -157,7 +158,7 @@ export default function Manifiesto() {
       sx={{ position: "relative", width: "100%", height: "100%", display: "grid", placeItems: "center" }}
     >
       <Box sx={{ maxWidth: 780, textAlign: "left", lineHeight: 1.5 }}>
-        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
+        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 22, md: 24 }, whiteSpace: "pre-wrap" }}>
 {`          La que provoca quiere un golpe ajeno. 
           La que pasa por una pena de amor quiere llorar,
           pero no quiere eso, por supuesto.
@@ -173,7 +174,7 @@ export default function Manifiesto() {
       </Box>
 
       {/* Ojo entrando por la izquierda */}
-      <SplitImageHalf src={Ojo} alt="Ojo (entra por la izquierda)" side="left" width={650} />
+      <SplitImageHalf src={Ojo} alt="Ojo (entra por la izquierda)" side="left" width={850} />
       {/* Rayón saliendo a la derecha */}
       <SplitImageHalf src={Rayon} alt="Rayón (sale a la derecha)" side="right" width={500} />
     </Box>
@@ -222,7 +223,7 @@ export default function Manifiesto() {
           mx: "auto",
         }}
       >
-        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 14, md: 18 }, whiteSpace: "pre-wrap" }}>
+        <Typography component="pre" sx={{ m: 0, fontSize: { xs: 22, md: 24 }, whiteSpace: "pre-wrap" }}>
 {`Es querida la puta
 y la novia
 y la esposa
@@ -253,8 +254,13 @@ Pero nos reconocemos encartadas en esa posición.`}
                 position: "relative",
                 width: "100%",
                 height: "100dvh",
-                overflow: "hidden",     // no barras; ScrollTrigger controla el avance
                 bgcolor: "#F7F3E8",
+                overflowX: "auto",   
+                overflowY: "hidden",
+                overscrollBehaviorX: "contain",
+                overscrollBehaviorY: "none",
+                scrollbarWidth: "none",     // Firefox: oculta barra
+                "&::-webkit-scrollbar": { display: "none" }, // WebKit: oculta barra
                 color: "#1c1b1b",
                 fontFamily: MONO,
               }}
