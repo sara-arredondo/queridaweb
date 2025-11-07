@@ -244,80 +244,87 @@ Pero nos reconocemos encartadas en esa posición.`}
   const pages = [page1, page2, page3, page4];
 
   return (
-    <ThemeProvider theme={theme}>
+   <ThemeProvider theme={theme}>
       <ScopedCssBaseline enableColorScheme>
-        <ManifiestoGsapController
-          pageCount={pages.length}
-          friction={0.93} 
-          factor={1.35}
-          dur={0.42}
-          snap
-        >
+        {/* Ajusta factor/friction si quieres más/menos inercia */}
+        <ManifiestoGsapController pageCount={pages.length} factor={1.35} friction={0.93} dur={0.42}>
           {({ scrollerRef, index, next, prev, pageCount }) => (
-            <Box
-              ref={scrollerRef} // ← el pin y el mapeo vertical→horizontal viven aquí
-              sx={{
-                position: "relative",
-                width: "100%",
-                height: "100dvh",
-                bgcolor: "#F7F3E8",
-                overflowX: "auto",   
-                overflowY: "hidden",
-                overscrollBehaviorX: "contain",
-                overscrollBehaviorY: "none",
-                scrollbarWidth: "none",     // Firefox: oculta barra
-                "&::-webkit-scrollbar": { display: "none" }, // WebKit: oculta barra
-                color: "#1c1b1b",
-                fontFamily: MONO,
-              }}
-            >
-              {/* Numeración */}
+            <>
+              {/* Capa que scrollea horizontalmente */}
               <Box
+                ref={scrollerRef}
                 sx={{
-                  position: "absolute",
-                  top: 10,
-                  right: 14,
-                  fontSize: { xs: 12, md: 14 },
-                  letterSpacing: "0.08em",
-                  opacity: 0.85,
-                  zIndex: 2,
-                  userSelect: "none",
-                }}
-              >
-                {`${index + 1}/${pageCount}`}
-              </Box>
-
-              {/* TRACK horizontal */}
-              <Box
-                sx={{
-                  height: "100%",
-                  width: "max-content",
-                  display: "flex",
-                  alignItems: "stretch",
-                  // snap opcional si usas teclas/flechas
+                  position: "relative",
+                  width: "100%",
+                  height: "100dvh",
+                  bgcolor: "#F7F3E8",
+                  color: "#1c1b1b",
+                  overflowX: "auto",
+                  overflowY: "hidden",
+                  overscrollBehaviorX: "contain",
+                  overscrollBehaviorY: "none",
+                  scrollbarWidth: "none",
+                  "&::-webkit-scrollbar": { display: "none" },
+                  // MUY IMPORTANTE: que el snap lo controle el controlador de inercia
                   scrollSnapType: "none",
                 }}
               >
-                {pages.map((node, i) => (
-                  <Page key={i}>{node}</Page>
-                ))}
+                {/* Pista horizontal */}
+                <Box
+                  sx={{
+                    height: "100%",
+                    width: "max-content",
+                    display: "flex",
+                    alignItems: "stretch",
+                  }}
+                >
+                  {pages.map((node, i) => (
+                    <Page key={i}>{node}</Page>
+                  ))}
+                </Box>
               </Box>
 
-              {/* Flechas desktop */}
+              {/* HUD fijo: numeración + botones */}
               <Box
                 sx={{
-                  position: "absolute",
-                  bottom: 12,
-                  right: 12,
-                  display: { xs: "none", md: "flex" },
-                  gap: 1,
-                  zIndex: 2,
+                  position: "fixed",
+                  inset: 0,
+                  pointerEvents: "none",
+                  zIndex: (t) => t.zIndex.modal + 300,
                 }}
               >
-                <NavButton dir="prev" onClick={prev} />
-                <NavButton dir="next" onClick={next} />
+                {/* Numeración */}
+                <Box
+                  sx={{
+                    position: "absolute",
+                    top: { xs: 8, md: 12 },
+                    right: { xs: 10, md: 14 },
+                    fontSize: { xs: 12, md: 14 },
+                    letterSpacing: "0.08em",
+                    opacity: 0.85,
+                    userSelect: "none",
+                    pointerEvents: "none",
+                  }}
+                >
+                  {`${index + 1}/${pageCount}`}
+                </Box>
+
+                {/* Flechas (solo desktop) */}
+                <Box
+                  sx={{
+                    position: "absolute",
+                    bottom: { xs: 10, md: 14 },
+                    right: { xs: 10, md: 14 },
+                    display: { xs: "none", md: "flex" },
+                    gap: 1,
+                    pointerEvents: "auto",
+                  }}
+                >
+                  <NavButton dir="prev" onClick={prev} />
+                  <NavButton dir="next" onClick={next} />
+                </Box>
               </Box>
-            </Box>
+            </>
           )}
         </ManifiestoGsapController>
       </ScopedCssBaseline>
