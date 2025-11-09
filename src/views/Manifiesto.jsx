@@ -91,7 +91,7 @@ export default function Manifiesto() {
       poems={{ p1: POEM_P1, p2: POEM_P2, p4: POEM_P4 }}
       assets={ASSETS}
       page3Node={<TextCircleCodrops />}
-      sizes={{ splitWidth: 820, gutterX: { xs: 2, md: 6 } }}
+      sizes={{ splitWidth: 1200, gutterX: { xs: 2, md: 6 } }}
     />
   );
 }

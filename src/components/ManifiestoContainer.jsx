@@ -40,9 +40,28 @@ const Gutter = ({ px, children }) => (
 );
 
 // Media imagen pegada al borde y recortada (para el OJO)
-const SplitImageHalf = ({ src, alt, side = "right", width = 820, y = "56%", zIndex = 2 }) => {
-  const half = width / 2;
-  const right = side === "right";
+const SplitImageHalf = ({
+  src,
+  alt,
+  side = "right", // "right" = anclado al borde derecho de la página (para P1)
+  width = 820,
+  y = "50%",
+  splitPct = 0.5,  // ← posición del corte desde la IZQUIERDA (0–1)
+  zIndex = 2,
+}) => {
+  const s = Math.max(0, Math.min(1, splitPct)); // clamp
+  const isRight = side === "right";
+
+  // Posiciona para que el punto de corte quede EXACTO en el borde de la página
+  // - En P1 (right), el borde derecho toca el punto "1 - s" desde la derecha
+  // - En P2 (left), el borde izquierdo toca el punto "s" desde la izquierda
+  const offsetPx = isRight ? `-${(1 - s) * width}px` : `-${s * width}px`;
+
+  // Recorta lo que queda fuera del corte
+  const clipPath = isRight
+    ? `inset(0 ${(1 - s) * 100}% 0 0)` // P1 conserva la parte izquierda (0..s)
+    : `inset(0 0 0 ${s * 100}%)`;      // P2 conserva la parte derecha (s..1)
+
   return (
     <Box
       component="img"
@@ -54,8 +73,8 @@ const SplitImageHalf = ({ src, alt, side = "right", width = 820, y = "56%", zInd
         top: y,
         transform: "translateY(-50%)",
         width,
-        ...(right ? { right: `-${half}px` } : { left: `-${half}px` }),
-        clipPath: right ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+        ...(isRight ? { right: offsetPx } : { left: offsetPx }),
+        clipPath,
         userSelect: "none",
         pointerEvents: "none",
         zIndex,
@@ -71,7 +90,7 @@ const Poem = ({ text, maxW = 560 }) => (
       m: 0,
       whiteSpace: "pre-wrap",
       fontFamily: '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
-      fontSize: { xs: 12, sm: 14, md: 16 },
+      fontSize: { xs: 14, sm: 16, md: 20 },
       lineHeight: 1.6,
       textAlign: "left",
       maxWidth: maxW,
@@ -162,7 +181,7 @@ export default function ManifiestoContainer({
                 display: "grid",
                 gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
                 alignItems: "center",
-                gap: { xs: 3, md: "8vw" },
+                gap: { xs: 3, md: "5vw" },
               }}
             >
               {/* Corazón completo */}
@@ -173,7 +192,7 @@ export default function ManifiestoContainer({
                   alt="Corazón"
                   draggable={false}
                   sx={{
-                    width: { xs: 240, md: 360, lg: 420 },
+                    width: { xs: 240, md: 360, lg: 600 },
                     maxWidth: "42vw",
                     userSelect: "none",
                   }}
@@ -181,7 +200,14 @@ export default function ManifiestoContainer({
               </Box>
 
               {/* Poema p1 */}
-              <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Box
+                sx={{ 
+                  display: "flex",
+                  justifyContent: "flex-start",
+                  justifySelf: "start",
+                  ml:{ md: "-2vw" }
+                }}>
+
                 <Poem text={poems.p1} />
               </Box>
             </Box>
@@ -200,7 +226,7 @@ export default function ManifiestoContainer({
           />
 
           <Gutter px={gutterX}>
-            <Poem text={poems.p2} maxW={560} />
+            <Poem text={poems.p2} maxW={720} />
           </Gutter>
         </PageBox>
 
@@ -228,7 +254,7 @@ export default function ManifiestoContainer({
         {/* ============================== PAGE 4 ============================== */}
         <PageBox bg={bg} fg={fg}>
           <Gutter px={gutterX}>
-            <Poem text={poems.p4} maxW={520} />
+            <Poem text={poems.p4} maxW={700} />
           </Gutter>
         </PageBox>
       </Box>
