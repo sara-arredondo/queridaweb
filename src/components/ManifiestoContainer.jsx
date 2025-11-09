@@ -1,24 +1,108 @@
 import * as React from "react";
-import { Box } from "@mui/material";
-import { useManifiestoGsap } from "../components/ManifiestoGsapController.jsx";
+import { Box, Typography } from "@mui/material";
+import { useManifiestoGsap } from "../components/ManifiestoGsapController";
 
+/** ---------- helpers UI ---------- */
+const PageBox = ({ bg, fg, children }) => (
+  <Box
+    component="section"
+    sx={{
+      flex: "0 0 100%",
+      width: "100%",
+      height: "100vh",
+      position: "relative",
+      overflow: "hidden",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      bgcolor: bg,
+      color: fg,
+    }}
+  >
+    {children}
+  </Box>
+);
+
+const Gutter = ({ px, children }) => (
+  <Box
+    sx={{
+      width: "100%",
+      height: "100%",
+      boxSizing: "border-box",
+      px,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+  >
+    {children}
+  </Box>
+);
+
+// Media imagen pegada al borde y recortada (para el OJO)
+const SplitImageHalf = ({ src, alt, side = "right", width = 820, y = "56%", zIndex = 2 }) => {
+  const half = width / 2;
+  const right = side === "right";
+  return (
+    <Box
+      component="img"
+      src={src}
+      alt={alt}
+      draggable={false}
+      sx={{
+        position: "absolute",
+        top: y,
+        transform: "translateY(-50%)",
+        width,
+        ...(right ? { right: `-${half}px` } : { left: `-${half}px` }),
+        clipPath: right ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)",
+        userSelect: "none",
+        pointerEvents: "none",
+        zIndex,
+      }}
+    />
+  );
+};
+
+const Poem = ({ text, maxW = 560 }) => (
+  <Typography
+    component="pre"
+    sx={{
+      m: 0,
+      whiteSpace: "pre-wrap",
+      fontFamily: '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
+      fontSize: { xs: 12, sm: 14, md: 16 },
+      lineHeight: 1.6,
+      textAlign: "left",
+      maxWidth: maxW,
+    }}
+  >
+    {text}
+  </Typography>
+);
+
+/** ---------- container principal ---------- */
 export default function ManifiestoContainer({
   controller,
   themeColors = {},
+  poems = {},
+  assets = {},
+  page3Node = null,
+  sizes = {},
 }) {
   const {
     pageCount = 4,
-    factor = 1.5,
+    factor = 1.1,
     friction = 0.9,
     dur = 0.3,
     snap = true,
-    snapThreshold = 0.5, 
+    snapThreshold = 0.5,
     wheelPaging = true,
     wheelCooldownMs = 320,
-
   } = controller || {};
 
   const { bg = "#F7F3E8", fg = "#1c1b1b" } = themeColors || {};
+  const { splitWidth = 820, gutterX = { xs: 2, md: 6 } } = sizes || {};
 
   const { scrollerRef, index } = useManifiestoGsap({
     pageCount,
@@ -28,33 +112,12 @@ export default function ManifiestoContainer({
     snap,
     snapThreshold,
     wheelPaging,
-    wheelCooldownMs
+    wheelCooldownMs,
   });
-
-  const pageSx = {
-    flex: "0 0 100%",
-    width: "100%",
-    height: "100vh",
-    position: "relative",
-    overflow: "hidden",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    bgcolor: bg,
-    color: fg,
-    // sin padding de momento; lo agregamos en el paso 2 con wrappers
-  };
-
-  const labelSx = {
-    fontFamily: '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
-    fontSize: { xs: 18, md: 24 },
-    letterSpacing: 1,
-    opacity: 0.7,
-  };
 
   return (
     <>
-      {/* Numeración fija (arriba-derecha) */}
+      {/* Numeración fija */}
       <Box
         sx={{
           position: "fixed",
@@ -71,35 +134,103 @@ export default function ManifiestoContainer({
         {index + 1}/{pageCount}
       </Box>
 
-      {/* Scroller horizontal controlado por GSAP (inercia) */}
+      {/* Scroller horizontal controlado por GSAP */}
       <Box
         ref={scrollerRef}
         sx={{
           height: "100vh",
           display: "flex",
           flexDirection: "row",
-          overflow: "hidden", // el hook mueve scrollLeft
+          overflow: "hidden",
         }}
       >
-        {/* PAGE 1 */}
-        <Box component="section" sx={pageSx}>
-          <Box sx={labelSx}>PAGE 1 — (vacía)</Box>
-        </Box>
+        {/* ============================== PAGE 1 ============================== */}
+        <PageBox bg={bg} fg={fg}>
+          {/* mitad derecha del OJO */}
+          <SplitImageHalf
+            src={assets.ojo}
+            alt="Ojo (mitad p1)"
+            side="right"
+            width={splitWidth}
+            y="56%"
+          />
 
-        {/* PAGE 2 */}
-        <Box component="section" sx={pageSx}>
-          <Box sx={labelSx}>PAGE 2 — (vacía)</Box>
-        </Box>
+          <Gutter px={gutterX}>
+            <Box
+              sx={{
+                width: "100%",
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                alignItems: "center",
+                gap: { xs: 3, md: "8vw" },
+              }}
+            >
+              {/* Corazón completo */}
+              <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <Box
+                  component="img"
+                  src={assets.corazon}
+                  alt="Corazón"
+                  draggable={false}
+                  sx={{
+                    width: { xs: 240, md: 360, lg: 420 },
+                    maxWidth: "42vw",
+                    userSelect: "none",
+                  }}
+                />
+              </Box>
 
-        {/* PAGE 3 */}
-        <Box component="section" sx={pageSx}>
-          <Box sx={labelSx}>PAGE 3 — (vacía)</Box>
-        </Box>
+              {/* Poema p1 */}
+              <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <Poem text={poems.p1} />
+              </Box>
+            </Box>
+          </Gutter>
+        </PageBox>
 
-        {/* PAGE 4 */}
-        <Box component="section" sx={pageSx}>
-          <Box sx={labelSx}>PAGE 4 — (vacía)</Box>
-        </Box>
+        {/* ============================== PAGE 2 ============================== */}
+        <PageBox bg={bg} fg={fg}>
+          {/* mitad izquierda del OJO */}
+          <SplitImageHalf
+            src={assets.ojo}
+            alt="Ojo (mitad p2)"
+            side="left"
+            width={splitWidth}
+            y="56%"
+          />
+
+          <Gutter px={gutterX}>
+            <Poem text={poems.p2} maxW={560} />
+          </Gutter>
+        </PageBox>
+
+        {/* ============================== PAGE 3 ============================== */}
+        <PageBox bg={bg} fg={fg}>
+          <Gutter px={gutterX}>
+            <Box
+              sx={{
+                width: { xs: "78vmin", md: "62vmin" },
+                height: { xs: "78vmin", md: "62vmin" },
+                mx: "auto",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "#e6e3df88",
+                borderRadius: 2,
+                overflow: "hidden",
+              }}
+            >
+              {page3Node}
+            </Box>
+          </Gutter>
+        </PageBox>
+
+        {/* ============================== PAGE 4 ============================== */}
+        <PageBox bg={bg} fg={fg}>
+          <Gutter px={gutterX}>
+            <Poem text={poems.p4} maxW={520} />
+          </Gutter>
+        </PageBox>
       </Box>
     </>
   );
