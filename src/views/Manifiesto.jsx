@@ -26,23 +26,23 @@ export default function Manifiesto() {
   const POEM_P1 = `
     Querer es un verbo con dobleces. 
     No tan liso, 
-    no tan plano
-    como suena. 
+        no tan plano
+            como suena. 
     Cuando el cielo está nublado 
-    hay quien dice:
-    «Quiere llover», 
+                  hay quien dice:
+        «Quiere llover», 
     aunque no tenga el menor sentido,
-    porque solo las locas
-    quieren correr bajo la lluvia. 
+        porque solo las locas
+            quieren correr bajo la lluvia. 
     Quiere la que desea,
-    la que tiene la voluntad de lograr algo
-    y la que quiere pasivamente desde lejos. 
+        la que tiene la voluntad de lograr algo
+        y la que quiere pasivamente desde lejos. 
     La que pretende: 
-    quiere. 
+            quiere. 
     La que procura: 
-    quiere. 
+            quiere. 
     La que oculta: 
-    quiere. 
+            quiere. 
   `;
 
   const POEM_P2 = `
@@ -52,10 +52,10 @@ export default function Manifiesto() {
                       Nada es querido por la austera. 
                       Todo, por la ambiciosa.
                       La mujer amable: 
-                      ¡tan querida!  
+                              ¡tan querida!  
                       Pero también 
-                      la del comentario mal intencionado: 
-                      ¡tan querida! 
+                          la del comentario mal intencionado: 
+                      
   `;
 
   const TEXT_P3 = "tan querida!";
@@ -98,13 +98,33 @@ export default function Manifiesto() {
       page3Node={
         <FloatingRepelText
           text="¡tan querida!"
-          fontSize="clamp(28px,6vw,72px)"
-          letterGap={6}
-          spring={0.08}
-          damping={0.86}
-          float={0.35}
-          radius={140}
-          strength={1800}
+          letterGap={10}
+
+          // Más smooth
+          spring={18}         // ↓ un poco el resorte
+          damping={9.5}       // ↑ amortiguación = movimiento sedoso
+          floatAmp={10}       // ↓ flotación base
+          floatSpeed={0.45}   // ↓ velocidad de flotación
+
+          // Repulsión más controlada
+          radius={240}
+          strength={22000}    // ↓ menos “patada”
+          maxAccel={9000}     // ↓ acel. máxima
+          maxVel={800}        // ↓ velocidad máxima
+
+          // Auto-orden
+          settleDelay={1.0}
+          settleBoost={2.3}
+          settleDampBoost={2.1}
+          activityFade={4.0}
+
+          // Modo caos (cuando mueves rápido): menos velocidad y menos “explosión”
+          chaosSpeed={900}
+          chaosStrengthBoost={1.4}
+          chaosAccelBoost={0.8}
+          chaosVelBoost={0.6}
+          chaosSpringScale={0.65}
+          chaosDampingDrop={1.6}
         />
       }
     />
