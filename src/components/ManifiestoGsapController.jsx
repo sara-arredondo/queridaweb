@@ -10,9 +10,9 @@ gsap.registerPlugin(Observer);
  */
 export function useManifiestoGsap({
   pageCount,
-  factor = 1.1,        // ganancia del gesto en modo libre
-  friction = 0.9,      // 0.86–0.92
-  dur = 0.3,           // duración de tween por teclado / paging
+  factor = 1.30,        // ganancia del gesto en modo libre
+  friction = 0.98,      // 0.86–0.92
+  dur = 0.8,           // duración de tween por teclado / paging
   snap = true,         // snap al soltar (modo libre)
   snapThreshold = 0.5, // sensibilidad del snap (modo libre)
 

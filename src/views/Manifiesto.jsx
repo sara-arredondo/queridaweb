@@ -4,7 +4,7 @@ import ManifiestoContainer from "../components/ManifiestoContainer";
 import Ojo from "../assets/ojo.svg";
 import Corazon from "../assets/corazon.svg";
 
-import TextCircleCodrops from "../components/TextCircleCodrops";
+import FloatingRepelText from "../components/FloatingRepelText";
 
 export default function Manifiesto() {
   
@@ -46,17 +46,19 @@ export default function Manifiesto() {
   `;
 
   const POEM_P2 = `
-    La que provoca quiere un golpe ajeno. 
-    La que pasa por una pena de amor quiere llorar,
-    pero no quiere eso, por supuesto.
-    Nada es querido por la austera. 
-    Todo, por la ambiciosa.
-    La mujer amable: 
-    ¡tan querida!  
-    Pero también 
-    la del comentario mal intencionado: 
-    ¡tan querida! 
+                      La que provoca quiere un golpe ajeno. 
+                      La que pasa por una pena de amor quiere llorar,
+                      pero no quiere eso, por supuesto.
+                      Nada es querido por la austera. 
+                      Todo, por la ambiciosa.
+                      La mujer amable: 
+                      ¡tan querida!  
+                      Pero también 
+                      la del comentario mal intencionado: 
+                      ¡tan querida! 
   `;
+
+  const TEXT_P3 = "tan querida!";
 
   const POEM_P4 = `
     Es querida la puta 
@@ -84,14 +86,27 @@ export default function Manifiesto() {
     corazon: Corazon,
   };
 
+  
+
   return (
     <ManifiestoContainer
       controller={controller}
       themeColors={themeColors}
       poems={{ p1: POEM_P1, p2: POEM_P2, p4: POEM_P4 }}
       assets={ASSETS}
-      page3Node={<TextCircleCodrops />}
-      sizes={{ splitWidth: 1200, gutterX: { xs: 2, md: 6 } }}
+      sizes={{ splitWidth: 600, gutterX: { xs: 2, md: 6 } }}
+      page3Node={
+        <FloatingRepelText
+          text="¡tan querida!"
+          fontSize="clamp(28px,6vw,72px)"
+          letterGap={6}
+          spring={0.08}
+          damping={0.86}
+          float={0.35}
+          radius={140}
+          strength={1800}
+        />
+      }
     />
-  );
+  )
 }

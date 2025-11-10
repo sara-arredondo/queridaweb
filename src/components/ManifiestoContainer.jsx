@@ -46,7 +46,8 @@ const SplitImageHalf = ({
   side = "right", // "right" = anclado al borde derecho de la página (para P1)
   width = 820,
   y = "50%",
-  splitPct = 0.5,  // ← posición del corte desde la IZQUIERDA (0–1)
+  splitPct = 0.3,  // ← posición del corte desde la IZQUIERDA (0–1)
+  innerGutter = 24,
   zIndex = 2,
 }) => {
   const s = Math.max(0, Math.min(1, splitPct)); // clamp
@@ -90,7 +91,7 @@ const Poem = ({ text, maxW = 560 }) => (
       m: 0,
       whiteSpace: "pre-wrap",
       fontFamily: '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
-      fontSize: { xs: 14, sm: 16, md: 20 },
+      fontSize: { xs: 12, sm: 14, md: 16 },
       lineHeight: 1.6,
       textAlign: "left",
       maxWidth: maxW,
@@ -171,6 +172,8 @@ export default function ManifiestoContainer({
             alt="Ojo (mitad p1)"
             side="right"
             width={splitWidth}
+            splitPct={0.30}    
+            innerGutter={24} 
             y="56%"
           />
 
@@ -192,8 +195,10 @@ export default function ManifiestoContainer({
                   alt="Corazón"
                   draggable={false}
                   sx={{
-                    width: { xs: 240, md: 360, lg: 600 },
-                    maxWidth: "42vw",
+                    width: { xs: 180, sm: 240, md: 240, lg: 400 },
+                    maxHeight: { xs: "62vh", md: "70vh", lg: "80vh" },
+
+                    objectFit: "contain",
                     userSelect: "none",
                   }}
                 />
@@ -241,7 +246,6 @@ export default function ManifiestoContainer({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "#e6e3df88",
                 borderRadius: 2,
                 overflow: "hidden",
               }}
