@@ -118,13 +118,14 @@ export default function ProduccionesContainer({ items = [] }) {
           /* Track horizontal usando FLEX */
           listStyle: "none",
           m: 0,
-          py: { xs: 4, md: 6 },
+          pt: { xs: 4, md: 6 },
+          pb: { xs: 10, md: 12 },
           px: { xs: 2, md: 4 },
           width: "100%",
           display: "flex",
           alignItems: "center",
           overflowX: "auto",
-          overflowY: "hidden",
+          overflowY: "visible",
           gap: 0,
 
           // Ocultar scrollbar (opcional)

@@ -41,18 +41,51 @@ export default function CardBase({
         height="100%"
         preserveAspectRatio="xMidYMid meet"
       >
-        <defs>
-          <filter id={`${uid}-shadow`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="22" stdDeviation="18" floodOpacity="0.28" />
-          </filter>
-          <clipPath id={`${uid}-clip`}>
-            <path d={CARD_D} />
-          </clipPath>
-        </defs>
+      <defs>
+            {/* Filtro amplio y en coordenadas absolutas para que no se recorte */}
+            <filter
+              id={`${uid}-shadow`}
+              filterUnits="userSpaceOnUse"
+              x={-160}
+              y={-120}
+              width={VB_W + 320}
+              height={VB_H + 240}
+              colorInterpolationFilters="sRGB"
+            >
+              {/* --- Sombra "tallada" para seguir la curva del path --- */}
+              {/* Blur elíptico del alfa de la figura */}
+              <feGaussianBlur in="SourceAlpha" stdDeviation="8 4" result="blur" />
+              {/* Desplazamiento MUY pequeño (poca cola hacia derecha/abajo) */}
+              <feOffset in="blur" dx="4" dy="2" result="offset" />
+              {/* Restar la figura: queda solo el halo EXTERIOR (sigue la curva) */}
+              <feComposite in="offset" in2="SourceAlpha" operator="out" result="outer" />
+              {/* Opacidad baja = sombra sutil */}
+              <feColorMatrix
+                in="outer"
+                type="matrix"
+                values="
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0.12 0"
+                result="shadow"
+              />
+              {/* Mezcla final con el gráfico */}
+              <feMerge>
+                <feMergeNode in="shadow" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <clipPath id={`${uid}-clip`}>
+              <path d={CARD_D} />
+            </clipPath>
+          </defs>
+
 
         {/* Fondo (única forma visible) */}
         <g filter={`url(#${uid}-shadow)`}>
-          <path d={CARD_D} fill="#fff" stroke="rgba(0,0,0,.06)" />
+          <path d={CARD_D} fill="#F7F3E8" stroke="rgba(0,0,0,.06)" />
         </g>
 
         {/* Contenido recortado por la forma */}
@@ -82,7 +115,7 @@ export default function CardBase({
                 style={{
                   borderRadius: "18px",
                   outline: "1px solid rgba(0,0,0,.12)",
-                  background: "#fff",
+                  background: "#F7F3E8",
                   overflow: "hidden",
                   aspectRatio: "3 / 4",
                   flex: "0 0 auto",
