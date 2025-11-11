@@ -8,7 +8,7 @@ import FloatingRepelText from "../components/FloatingRepelText";
 
 export default function Manifiesto() {
   
-  // Ajustes de inercia/snap (puedes afinar luego)
+  // Ajustes de inercia/snap
   const controller = {
     pageCount: 4,
     factor: 1.1,

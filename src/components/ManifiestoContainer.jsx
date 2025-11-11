@@ -141,11 +141,11 @@ export default function ManifiestoContainer({
       <Box
         sx={{
           position: "fixed",
-          top: 8,
-          right: 12,
+          top: 16,
+          right: 16,
           zIndex: 50,
           fontFamily: '"Courier Prime", ui-monospace, monospace',
-          fontSize: 12,
+          fontSize: 14,
           letterSpacing: 1,
           opacity: 0.8,
           pointerEvents: "none",
