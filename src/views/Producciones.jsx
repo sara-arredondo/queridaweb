@@ -38,6 +38,30 @@ const PRODUCCIONES = [
     tipo: "Serie Ficción",
     etiquetas: ["Guion", "Edición"],
   },
+  {
+    id: "prd-005",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/736x/ce/e6/23/cee62385a9f7bba064a4fbcb39289062.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+   {
+    id: "prd-006",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/736x/ce/e6/23/cee62385a9f7bba064a4fbcb39289062.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+  {
+    id: "prd-007",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/736x/ce/e6/23/cee62385a9f7bba064a4fbcb39289062.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
 ];
 
 export default function Producciones() {
