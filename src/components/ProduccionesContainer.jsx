@@ -5,77 +5,57 @@ import CardBase from "../components/CardBase";
 export default function ProduccionesContainer({ items = [] }) {
   const total = items.length;
 
-  // Tamaño base del CardBase
+  // Tamaño fijo de cada card (coincide con el SVG de CardBase)
   const CARD_W = 600;
   const CARD_H = 800;
-  const OVERLAP = 0.8;                         // 80% de solape fijo
-  const SHIFT = Math.round(CARD_W * OVERLAP);  // px “metidos” de cada card
+
+  // Porcentaje de solape fijo (0.8 = 80% “metida”)
+  const OVERLAP = 0.8;
+  const SHIFT = Math.round(CARD_W * OVERLAP);
 
   const scrollerRef = React.useRef(null);
-  const [hovered, setHovered] = React.useState(null); // índice de la card activa (hover) o null
+  const [hovered, setHovered] = React.useState(null);
 
-  // Pan por cursor + drag. Arranca mostrando la 1ª completa.
+  // Paneo por cursor + drag (inercial)
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
 
-    el.scrollLeft = 0; // primera card visible de entrada
+    el.scrollLeft = 0;
 
-    let raf = 0;
-    let lastT = 0;
-    let vel = 0;            // px/s
-    let targetVel = 0;      // px/s
-    const MAX_SPEED = 1800; // velocidad en los extremos
-    const EASE = 0.15;      // suavizado
-    const DEAD = 0.08;      // zona muerta (8%) alrededor del centro
+    let raf = 0, lastT = 0;
+    let vel = 0, targetVel = 0;
+    const MAX_SPEED = 1800, EASE = 0.15, DEAD = 0.08;
 
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
     const onMove = (e) => {
       const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const n = x / rect.width;        // 0..1
-      let d = (n - 0.5) * 2;           // -1..1 (centro=0)
-      if (Math.abs(d) < DEAD) d = 0;   // zona muerta
+      const n = (e.clientX - rect.left) / rect.width; // 0..1
+      let d = (n - 0.5) * 2; // -1..1
+      if (Math.abs(d) < DEAD) d = 0;
       const s = Math.sign(d) * Math.pow(Math.abs(d), 1.2);
       targetVel = s * MAX_SPEED;
-      start();
+      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
     };
-    const onEnter = (e) => { onMove(e); start(); };
+    const onEnter = (e) => onMove(e);
     const onLeave = () => { targetVel = 0; };
 
     function tick(t) {
       const dt = (t - lastT) / 1000 || 0;
       lastT = t;
-
       vel += (targetVel - vel) * EASE;
-
-      if (Math.abs(vel) < 1 && targetVel === 0) {
-        vel = 0; raf = 0; return;
-      }
-
+      if (Math.abs(vel) < 1 && targetVel === 0) { vel = 0; raf = 0; return; }
       const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll > 0 && vel !== 0) {
-        el.scrollLeft = clamp(el.scrollLeft + vel * dt, 0, maxScroll);
-      }
+      if (maxScroll > 0 && vel !== 0) el.scrollLeft = clamp(el.scrollLeft + vel * dt, 0, maxScroll);
       raf = requestAnimationFrame(tick);
     }
-    function start() {
-      if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
-    }
 
-    // Drag para quien intente arrastrar
+    // Drag manual
     let dragging = false, startX = 0, startLeft = 0;
-    const onDown = (e) => {
-      dragging = true; startX = e.clientX; startLeft = el.scrollLeft;
-      el.style.cursor = "grabbing"; e.preventDefault();
-    };
+    const onDown = (e) => { dragging = true; startX = e.clientX; startLeft = el.scrollLeft; el.style.cursor = "grabbing"; e.preventDefault(); };
     const onUp = () => { dragging = false; el.style.cursor = "ew-resize"; };
-    const onDrag = (e) => {
-      if (!dragging) return;
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      el.scrollLeft = clamp(startLeft - (e.clientX - startX), 0, maxScroll);
-    };
+    const onDrag = (e) => { if (!dragging) return; const maxScroll = el.scrollWidth - el.clientWidth; el.scrollLeft = clamp(startLeft - (e.clientX - startX), 0, maxScroll); };
 
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseenter", onEnter);
@@ -83,7 +63,6 @@ export default function ProduccionesContainer({ items = [] }) {
     el.addEventListener("mousedown", onDown);
     window.addEventListener("mouseup", onUp);
     window.addEventListener("mousemove", onDrag);
-
     el.style.cursor = "ew-resize";
 
     return () => {
@@ -101,10 +80,10 @@ export default function ProduccionesContainer({ items = [] }) {
     <Box
       component="section"
       sx={{
-        minHeight: "100dvh",
+        height: "100dvh",            // bloquea que crezca en vertical
         display: "flex",
         alignItems: "center",
-        overflow: "hidden",
+        overflow: "hidden",          // sin scroll vertical
         bgcolor: "#F7F3E8",
         color: "#1c1b1b",
         userSelect: "none",
@@ -113,21 +92,21 @@ export default function ProduccionesContainer({ items = [] }) {
       <Box
         component="ul"
         ref={scrollerRef}
-        onMouseLeave={() => setHovered(null)} // al salir del carril, resetea
+        onMouseLeave={() => setHovered(null)}
         sx={{
           listStyle: "none",
           m: 0,
-          pt: { xs: 4, md: 6 },
-          pb: { xs: 10, md: 12 },
+          py: 0,                      // sin padding vertical
           px: { xs: 2, md: 4 },
           width: "100%",
+          height: "100%",             // ocupa todo el alto del section
           display: "flex",
           alignItems: "center",
           overflowX: "auto",
           overflowY: "hidden",
           gap: 0,
 
-          // Ocultar scrollbar (opcional)
+          // ocultar scrollbar
           scrollbarWidth: "none",
           msOverflowStyle: "none",
           "&::-webkit-scrollbar": { display: "none" },
@@ -144,15 +123,14 @@ export default function ProduccionesContainer({ items = [] }) {
         {items.map((p, idx) => {
           const zTop = hovered === idx ? total + 100 : total - idx;
 
-          // Lógica de movimiento:
           const transform =
             hovered == null
               ? "translate3d(0,0,0)"
               : idx < hovered
-              ? `translate3d(-${SHIFT}px, 0, 0)`   // anteriores se mueven a la IZQ
+              ? `translate3d(-${SHIFT}px, 0, 0)`     // las anteriores se van a la izquierda
               : idx === hovered
-              ? "translate3d(0, 0, 0)"            // activa quieta
-              : "translate3d(12px, 0, 0)";        // siguientes empuje leve
+              ? "translate3d(0, 0, 0)"              // la activa quieta
+              : "translate3d(12px, 0, 0)";          // empuje suave a las siguientes
 
           return (
             <Box
@@ -162,19 +140,18 @@ export default function ProduccionesContainer({ items = [] }) {
               sx={{
                 position: "relative",
 
-                // 🔒 TAMAÑO FIJO: no se encoge ni crece
-                flex: `0 0 ${CARD_W}px`,          // <- NO shrink, NO grow, base = ancho fijo
+                // tamaño fijo: no grow, no shrink
+                flex: `0 0 ${CARD_W}px`,
                 width: `${CARD_W}px`,
                 minWidth: `${CARD_W}px`,
                 height: `${CARD_H}px`,
 
-                // APILADO hacia la derecha con solape fijo
+                // apilado con solape constante
                 marginLeft: idx === 0 ? 0 : `-${SHIFT}px`,
 
                 zIndex: zTop,
                 transform: "translateZ(0)",
 
-                // En mobile (grid), no solapar
                 "@media (max-width: 900px)": {
                   marginLeft: 0,
                   width: "100%",
@@ -191,7 +168,7 @@ export default function ProduccionesContainer({ items = [] }) {
                 },
               }}
             >
-              {/* Hover pad: mantiene el hover estable durante el movimiento */}
+              {/* Hover pad para sostener el hover mientras se mueven */}
               <Box
                 className="hoverPad"
                 sx={{
