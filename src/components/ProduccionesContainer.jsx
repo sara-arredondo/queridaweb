@@ -199,13 +199,17 @@ export default function ProduccionesContainer({ items = [] }) {
 
               <Box className="cardVisual">
                 <CardBase
+                  
                   name={p.name}
                   img_portada={p.img_portada}
                   year={p.year ?? p.anio}
                   tipo={p.tipo}
+                  categoria={p.categoria}   // opcional; si no se pasa, usa "tipo"
+                  director={p.director}     // opcional; si no se pasa, muestra "—"
                   etiquetas={p.etiquetas ?? p.tags ?? []}
                   alt={p.alt}
                 />
+               
               </Box>
             </Box>
           );
