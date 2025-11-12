@@ -8,7 +8,7 @@ export default function ProduccionesContainer({ items = [] }) {
   // Tamaño base del CardBase
   const CARD_W = 600;
   const CARD_H = 800;
-  const OVERLAP = 0.8;                         // 50% de solape
+  const OVERLAP = 0.8;                         // 80% de solape fijo
   const SHIFT = Math.round(CARD_W * OVERLAP);  // px “metidos” de cada card
 
   const scrollerRef = React.useRef(null);
@@ -115,7 +115,6 @@ export default function ProduccionesContainer({ items = [] }) {
         ref={scrollerRef}
         onMouseLeave={() => setHovered(null)} // al salir del carril, resetea
         sx={{
-          /* Track horizontal usando FLEX */
           listStyle: "none",
           m: 0,
           pt: { xs: 4, md: 6 },
@@ -125,7 +124,7 @@ export default function ProduccionesContainer({ items = [] }) {
           display: "flex",
           alignItems: "center",
           overflowX: "auto",
-          overflowY: "visible",
+          overflowY: "hidden",
           gap: 0,
 
           // Ocultar scrollbar (opcional)
@@ -145,18 +144,15 @@ export default function ProduccionesContainer({ items = [] }) {
         {items.map((p, idx) => {
           const zTop = hovered === idx ? total + 100 : total - idx;
 
-          // TRANSFORM lógico:
-          // - hovered: estática (0)
-          // - anteriores (encima/tapando): se van a la IZQUIERDA (-SHIFT)
-          // - siguientes: pequeño empuje a la derecha (12px) opcional
+          // Lógica de movimiento:
           const transform =
             hovered == null
               ? "translate3d(0,0,0)"
               : idx < hovered
-              ? `translate3d(-${SHIFT}px, 0, 0)`
+              ? `translate3d(-${SHIFT}px, 0, 0)`   // anteriores se mueven a la IZQ
               : idx === hovered
-              ? "translate3d(0, 0, 0)"
-              : "translate3d(12px, 0, 0)";
+              ? "translate3d(0, 0, 0)"            // activa quieta
+              : "translate3d(12px, 0, 0)";        // siguientes empuje leve
 
           return (
             <Box
@@ -165,16 +161,27 @@ export default function ProduccionesContainer({ items = [] }) {
               onMouseEnter={() => setHovered(idx)}
               sx={{
                 position: "relative",
+
+                // 🔒 TAMAÑO FIJO: no se encoge ni crece
+                flex: `0 0 ${CARD_W}px`,          // <- NO shrink, NO grow, base = ancho fijo
                 width: `${CARD_W}px`,
+                minWidth: `${CARD_W}px`,
                 height: `${CARD_H}px`,
 
-                /* APILADO HACIA LA DERECHA */
+                // APILADO hacia la derecha con solape fijo
                 marginLeft: idx === 0 ? 0 : `-${SHIFT}px`,
 
                 zIndex: zTop,
                 transform: "translateZ(0)",
 
-                /* Sólo se mueve el contenido visual (no el <li>) */
+                // En mobile (grid), no solapar
+                "@media (max-width: 900px)": {
+                  marginLeft: 0,
+                  width: "100%",
+                  minWidth: "auto",
+                  height: "auto",
+                },
+
                 "& .cardVisual": {
                   position: "absolute",
                   inset: 0,
@@ -199,17 +206,15 @@ export default function ProduccionesContainer({ items = [] }) {
 
               <Box className="cardVisual">
                 <CardBase
-                  
                   name={p.name}
                   img_portada={p.img_portada}
                   year={p.year ?? p.anio}
                   tipo={p.tipo}
-                  categoria={p.categoria}   // opcional; si no se pasa, usa "tipo"
-                  director={p.director}     // opcional; si no se pasa, muestra "—"
+                  categoria={p.categoria}
+                  director={p.director}
                   etiquetas={p.etiquetas ?? p.tags ?? []}
                   alt={p.alt}
                 />
-               
               </Box>
             </Box>
           );
