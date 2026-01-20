@@ -236,6 +236,15 @@ export default function ManifiestoContainer({
         </PageBox>
 
         {/* ============================== PAGE 3 ============================== */}
+
+        <PageBox bg={bg} fg={fg}>
+          <Gutter px={gutterX}>
+            <Poem text={poems.p4} maxW={700} />
+          </Gutter>
+        </PageBox>
+
+        {/* ============================== PAGE 4 ============================== */}
+
         <PageBox bg={bg} fg={fg}>
           <Gutter px={gutterX}>
             <Box
@@ -252,13 +261,6 @@ export default function ManifiestoContainer({
             >
               {page3Node}
             </Box>
-          </Gutter>
-        </PageBox>
-
-        {/* ============================== PAGE 4 ============================== */}
-        <PageBox bg={bg} fg={fg}>
-          <Gutter px={gutterX}>
-            <Poem text={poems.p4} maxW={700} />
           </Gutter>
         </PageBox>
       </Box>

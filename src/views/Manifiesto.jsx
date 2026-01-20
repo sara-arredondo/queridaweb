@@ -58,7 +58,7 @@ export default function Manifiesto() {
                       
   `;
 
-  const TEXT_P3 = "tan querida!";
+
 
   const POEM_P4 = `
     Es querida la puta 
@@ -97,8 +97,8 @@ export default function Manifiesto() {
       sizes={{ splitWidth: 600, gutterX: { xs: 2, md: 6 } }}
       page3Node={
         <FloatingRepelText
-          text="¡tan querida!"
-          letterGap={10}
+          text="Queridas las historias"
+          letterGap={0}
 
           // Más smooth
           spring={18}         // ↓ un poco el resorte
@@ -121,7 +121,7 @@ export default function Manifiesto() {
           // Modo caos (cuando mueves rápido): menos velocidad y menos “explosión”
           chaosSpeed={900}
           chaosStrengthBoost={1.4}
-          chaosAccelBoost={0.8}
+          chaosAccelBoost={2}
           chaosVelBoost={0.6}
           chaosSpringScale={0.65}
           chaosDampingDrop={1.6}

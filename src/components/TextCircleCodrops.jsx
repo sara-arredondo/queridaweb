@@ -13,7 +13,7 @@ import {
  * - Shaders MSDF con UV correcto (vUv = uv)
  */
 export default function TextCircleCodrops({
-  text = "tan querida!",        // usa "¡tan querida!" si tu atlas trae el glifo
+  text = "Queridas las historias",        // usa "¡tan querida!" si tu atlas trae el glifo
   repeat = 14,                  // cuántas veces repetir el set de palabras
   radius = 1.6,                 // radio base del anillo
   scale = 0.012,                // tamaño de las palabras (escala)
