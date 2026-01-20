@@ -46,6 +46,7 @@ export default function InlineInteractiveSvg({
       sx={{
         position: "relative",
         display: "inline-block",
+        backgroundColor: "transparent",
         lineHeight: 1.2,
         "&:hover .iisv-word, &:focus-within .iisv-word": { opacity: 0 },
         "&:hover .iisv-btn,  &:focus-within .iisv-btn": { opacity: 1 },

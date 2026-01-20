@@ -60,7 +60,7 @@ export default function Hero({
             fontFamily: mono,
             fontSize: { xs: 14, md: 16 },
             letterSpacing: "0.08em",
-            opacity: 0.75,
+            opacity: 1,
           }}
         >
           {scene}

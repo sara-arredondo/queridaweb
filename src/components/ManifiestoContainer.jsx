@@ -257,6 +257,7 @@ export default function ManifiestoContainer({
                 justifyContent: "center",
                 borderRadius: 2,
                 overflow: "hidden",
+               
               }}
             >
               {page3Node}

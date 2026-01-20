@@ -1,6 +1,9 @@
 import React from "react";
 import ProduccionesContainer from "../components/ProduccionesContainer";
 
+import { db } from "../lib/firebase";
+
+console.log("DB:", db);
 
 
 // Data falsa de ejemplo (ajusta las rutas de imagen según tu proyecto)
@@ -92,6 +95,7 @@ export default function Producciones() {
   return (
     <ProduccionesContainer
   
+    
       items={PRODUCCIONES}
     />
   );
