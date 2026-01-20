@@ -8,7 +8,7 @@ import logoHoverIcon from "../assets/logo_hover.svg";
 export const NAV_WIDTH = 72;
 const BG = "#F7F3E8";
 const INK = "#1c1b1b";
-const ACCENT = "#E53935";
+const ACCENT = "#9fe897";
 const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
 
 /** Botón con 3 puntos → X (morph con CSS) */
