@@ -8,6 +8,7 @@ import Manifiesto from  "../views/Manifiesto";
 import Producciones from  "../views/Producciones";
 import Nosotros from  "../views/Nosotros";
 import Notes from  "../views/Notes";
+import Login from "../views/Login";
 
 
 
@@ -17,6 +18,8 @@ export default function Router() {
     <div>
         <BrowserRouter>
             <Routes>
+                <Route path="/login" element={<Login />} />
+
                 <Route element={<LayoutBase />}>
                     <Route index element={<Home />} />
                     <Route path="/manifiesto" element={<Manifiesto />} />
@@ -25,6 +28,7 @@ export default function Router() {
                     <Route path="/nosotros" element={<Nosotros />} />
                     <Route path="/notes" element={<Notes/>} />
                 </Route>
+                
             </Routes>
         </BrowserRouter>
       
