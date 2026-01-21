@@ -82,8 +82,6 @@ export default function LoginContainer({
                         borderWidth: 2,
                         },
                     },
-
-
                 }}
             />
 
@@ -111,9 +109,15 @@ export default function LoginContainer({
                 sx={{
                 mt: 2,
                 borderRadius: 999,
-                bgcolor: "#000",
-                color: "#fff",
+                bgcolor: "#1c1b1b",
+                color: "#9fe897",
                 textTransform: "none",
+                transition: "background-color 150ms ease, color 150ms ease",
+
+                "&:hover": {
+                    bgcolor: "#9fe897", // verde
+                    color: "#1c1b1b",      // texto negro
+                    },
                 }}
             >
                 (login)
@@ -128,28 +132,43 @@ export default function LoginContainer({
         )}
 
         {/* SEPARADOR */}
-        <Typography sx={{ my: 4, letterSpacing: "0.3em", opacity: 0.6 }}>
-          --------
-        </Typography>
+        <Box
+            sx={{
+                my: 4,
+                borderBottom: "1px dashed #1c1b1b",
+                opacity: 0.5,
+            }}
+        />
 
         {/* LOGIN GOOGLE */}
-        <Typography sx={{ mb: 1, fontSize: 14 }}>
-          Login con Google
-        </Typography>
 
-        <Button
-          onClick={onGoogleLogin}
-          sx={{
-            borderRadius: 999,
-            bgcolor: "#000",
-            color: "#fff",
-            textTransform: "none",
-            px: 4,
-          }}
-          disabled={loading}
-        >
-          (login)
-        </Button>
+        <Box sx={{ textAlign: "left" }}>
+            <Typography sx={{ mb: 0, fontSize: 14 }}>
+                Login con Google
+            </Typography>
+
+            <Button
+                fullWidth
+                onClick={onGoogleLogin}
+                sx={{
+                    mt: 1,
+                    borderRadius: 999,
+                    bgcolor: "#1c1b1b",
+                    color: "#9fe897",
+                    textTransform: "none",
+                    transition: "background-color 150ms ease, color 150ms ease",
+
+                    "&:hover": {
+                        bgcolor: "#9fe897", // verde
+                        color: "#1c1b1b",      // texto negro
+                        },
+                    }}
+                disabled={loading}
+                >
+                (login)
+            </Button>
+        </Box>
+        
       </Box>
     </Box>
   );
