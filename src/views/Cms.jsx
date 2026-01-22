@@ -1,11 +1,5 @@
-import React from 'react'
+import Dashboard from "../components/Dashboard";
 
-function Cms() {
-  return (
-    <div>
-      
-    </div>
-  )
+export default function Cms() {
+  return <Dashboard />;
 }
-
-export default Cms

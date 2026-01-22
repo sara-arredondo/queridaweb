@@ -1,9 +1,11 @@
 import React from 'react'
 
-export default function CmsContainer() {
+function LatestEntries() {
   return (
     <div>
       
     </div>
   )
 }
+
+export default LatestEntries

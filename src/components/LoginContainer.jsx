@@ -16,7 +16,7 @@ export default function LoginContainer({
     <Box
         sx={{
             minHeight: "100vh",
-            bgcolor: "#fffef3",
+            bgcolor: "#F7F3E8",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -59,7 +59,7 @@ export default function LoginContainer({
                 textAlign: "left",
                 }}
             >
-                Central
+                Dashboard
             </Typography>
             </Box>
 

@@ -35,9 +35,10 @@ export default function LayoutBase({ menuItems }) {
         component="main"
         sx={{
           flex: "1 1 auto",        // crecer y encoger
-          minWidth: 0,             // <-- clave en flex para evitar overflow horizontal
-          minHeight: "100vh",
-          overflow: "clip",        // sin barras extra
+          minWidth: 0,             // <-- clave en flex para evitar overflow horizontal   
+           display: "flex",            // ⬅️ CLAVE
+          flexDirection: "column",    // ⬅️ CLAVE
+          minHeight: 0,               // ⬅️ CLAVE
         }}
       >
         <Outlet />

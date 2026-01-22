@@ -12,29 +12,36 @@ import Login from "../views/Login";
 import Cms from "../views/Cms"
 import PrivateRoute from "./PrivateRoute";
 import { publicMenu, cmsMenu } from "../config/NavMenus"
+import CmsShell from "../components/CsmShell";
 
 
 export default function Router() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
 
-    return (
-        <div>
-            <BrowserRouter>
-                <Routes>
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/cms" element={<PrivateRoute >  <LayoutBase menuItems={cmsMenu} /> <Cms /> </PrivateRoute>} />
+        <Route path="/cms" element={
+            <PrivateRoute>
+              <LayoutBase menuItems={cmsMenu} />
+            </PrivateRoute>
+          }
+        >
+          <Route element={<CmsShell />}>
+            <Route index element={<Cms />} />
+          </Route>
+        </Route>
 
-                    <Route path="/" element={<LayoutBase menuItems={publicMenu}/>}>
-                        <Route index element={<Home />} />
-                        <Route path="/manifiesto" element={<Manifiesto />} />
-                        <Route path="/servicios" element={<Servicios />} />
-                        <Route path="/producciones" element={<Producciones />} />
-                        <Route path="/nosotros" element={<Nosotros />} />
-                        <Route path="/notes" element={<Notes/>} />
-                    </Route>
-
-                </Routes>
-            </BrowserRouter>
-        
-        </div>
-    )
+        {/* Sitio público */}
+        <Route path="/" element={<LayoutBase menuItems={publicMenu} />}>
+          <Route index element={<Home />} />
+          <Route path="manifiesto" element={<Manifiesto />} />
+          <Route path="servicios" element={<Servicios />} />
+          <Route path="producciones" element={<Producciones />} />
+          <Route path="nosotros" element={<Nosotros />} />
+          <Route path="notes" element={<Notes />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
