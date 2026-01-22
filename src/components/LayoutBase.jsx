@@ -3,7 +3,8 @@ import { Box, CssBaseline } from "@mui/material";
 import NavbarVertical, { NAV_WIDTH } from "./NavBar";
 import { Outlet } from "react-router-dom";
 
-export default function LayoutBase() {
+
+export default function LayoutBase({ menuItems }) {
   return (
     <Box
       sx={{
@@ -26,7 +27,7 @@ export default function LayoutBase() {
           alignSelf: "stretch",    // alto = contenedor
         }}
       >
-        <NavbarVertical />
+        <NavbarVertical menuItems={menuItems} />
       </Box>
 
       {/* Columna derecha: MAIN ocupa todo el resto */}

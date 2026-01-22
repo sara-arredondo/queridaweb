@@ -11,6 +11,7 @@ import Notes from  "../views/Notes";
 import Login from "../views/Login";
 import Cms from "../views/Cms"
 import PrivateRoute from "./PrivateRoute";
+import { publicMenu, cmsMenu } from "../config/NavMenus"
 
 
 export default function Router() {
@@ -20,9 +21,9 @@ export default function Router() {
             <BrowserRouter>
                 <Routes>
                     <Route path="/login" element={<Login />} />
-                    <Route path="/cms" element={<PrivateRoute> <Cms /> </PrivateRoute>} />
+                    <Route path="/cms" element={<PrivateRoute >  <LayoutBase menuItems={cmsMenu} /> <Cms /> </PrivateRoute>} />
 
-                    <Route path="/" element={<LayoutBase />}>
+                    <Route path="/" element={<LayoutBase menuItems={publicMenu}/>}>
                         <Route index element={<Home />} />
                         <Route path="/manifiesto" element={<Manifiesto />} />
                         <Route path="/servicios" element={<Servicios />} />

@@ -5,13 +5,29 @@ import { Link as RouterLink, useLocation } from "react-router-dom";
 import logoIcon from "../assets/logo_icon.svg";
 import logoHoverIcon from "../assets/logo_hover.svg";
 
+/* ───────────────────────────────────────────── */
+/* CONFIG */
+/* ───────────────────────────────────────────── */
+
 export const NAV_WIDTH = 72;
+
 const BG = "#F7F3E8";
 const INK = "#1c1b1b";
 const ACCENT = "#9fe897";
 const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
 
-/** Botón con 3 puntos → X (morph con CSS) */
+const DEFAULT_MENU = [
+  { label: "Manifiesto", path: "/manifiesto" },
+  { label: "Producciones", path: "/producciones" },
+  { label: "Servicios", path: "/servicios" },
+  { label: "Nosotros", path: "/nosotros" },
+  { label: "Notas", path: "/notes" },
+];
+
+/* ───────────────────────────────────────────── */
+/* TOGGLE BUTTON */
+/* ───────────────────────────────────────────── */
+
 function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
   const dot = Math.max(3, Math.round(size * 0.18));
   const gap = Math.round(size * 0.18);
@@ -28,33 +44,30 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
       sx={{
         width: size + 8,
         height: size + 8,
-        p: 0,
         cursor: "pointer",
         display: "grid",
         placeItems: "center",
         borderRadius: "999px",
         outline: "none",
-        "&:hover": { filter: "brightness(0.9)" },
         position: "relative",
+        "&:hover": { filter: "brightness(0.9)" },
         ...sx,
       }}
     >
-      {/* 3 puntos */}
+      {/* dots */}
       <Box
         sx={{
           position: "relative",
           width: size,
           height: size / 2.2,
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
           gap: `${gap}px`,
-          transition: "opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)",
           opacity: open ? 0 : 1,
           transform: open ? "scale(.75)" : "scale(1)",
+          transition: "opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)",
         }}
       >
-        {Array.from({ length: 3 }).map((_, i) => (
+        {[0, 1, 2].map((i) => (
           <Box
             key={i}
             sx={{
@@ -62,7 +75,6 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
               height: dot,
               borderRadius: "999px",
               backgroundColor: color,
-              transition: "transform 260ms cubic-bezier(.2,.8,.2,1)",
             }}
           />
         ))}
@@ -85,18 +97,18 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
             left: "50%",
             top: "50%",
             transformOrigin: "center",
+            opacity: open ? 1 : 0,
             transition:
               "opacity 200ms ease, transform 280ms cubic-bezier(.2,.8,.2,1)",
-            opacity: open ? 1 : 0,
           },
           "&::before": {
             transform: open
-              ? "translate(-50%, -50%) rotate(45deg) scaleX(1)"
+              ? "translate(-50%, -50%) rotate(45deg)"
               : "translate(-50%, -50%) rotate(0deg) scaleX(0)",
           },
           "&::after": {
             transform: open
-              ? "translate(-50%, -50%) rotate(-45deg) scaleX(1)"
+              ? "translate(-50%, -50%) rotate(-45deg)"
               : "translate(-50%, -50%) rotate(0deg) scaleX(0)",
           },
         }}
@@ -105,14 +117,12 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
   );
 }
 
+/* ───────────────────────────────────────────── */
+/* NAVBAR */
+/* ───────────────────────────────────────────── */
+
 export default function NavbarVertical({
-  menuItems = [
-    { label: "Manifiesto", path: "/manifiesto" },
-    { label: "Servicios", path: "/servicios" },
-    { label: "Producciones", path: "/producciones" },
-    { label: "Nosotros", path: "/nosotros" },
-    { label: "Notes", path: "/notes" },
-  ],
+  menuItems = DEFAULT_MENU,
   logoPath = "/",
   logoSrc = logoIcon,
   logoAlt = "Logo",
@@ -122,27 +132,18 @@ export default function NavbarVertical({
   const { pathname } = useLocation();
   const [open, setOpen] = React.useState(false);
 
-  // Logo hover "linger" 100ms
-  const [logoActive, setLogoActive] = React.useState(false);
-  const logoTimeoutRef = React.useRef(null);
   const toggle = () => setOpen((v) => !v);
   const close = () => setOpen(false);
-  const handleLogoMouseDown = () => {
-    clearTimeout(logoTimeoutRef.current);
-    setLogoActive(true);
-    logoTimeoutRef.current = setTimeout(() => setLogoActive(false), 100);
-  };
-  React.useEffect(() => () => clearTimeout(logoTimeoutRef.current), []);
 
-  // Etiqueta actual según ruta
   const currentLabel = React.useMemo(() => {
     const hit = menuItems.find(
-      (mi) => pathname === mi.path || (mi.path !== "/" && pathname.startsWith(mi.path))
+      (mi) => pathname === mi.path || pathname.startsWith(mi.path + "/")
     );
     return hit?.label ?? "Home";
   }, [pathname, menuItems]);
 
-  /** ==== RAIL FIJO ==== */
+  /* ───── Rail fijo ───── */
+
   const Rail = (
     <Box
       sx={{
@@ -154,78 +155,66 @@ export default function NavbarVertical({
         bgcolor: BG,
         display: "flex",
         flexDirection: "column",
-        alignItems: "flex-start",
         justifyContent: "space-between",
         pt: 2,
         pl: 2,
-        pb: 1.25,
+        pb: 1.5,
         zIndex: (t) => t.zIndex.modal + 400,
       }}
     >
-      {/* Fila superior: botón + etiqueta horizontal (solo mobile) */}
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, width: "100%" }}>
-        <ToggleMenuButton open={open} onClick={toggle} size={28} color={INK} />
+      {/* top */}
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <ToggleMenuButton open={open} onClick={toggle} />
 
+        {!mdUp && (
+          <Box
+            sx={{
+              fontFamily: mono,
+              fontSize: 16,
+              letterSpacing: "0.06em",
+              color: INK,
+              userSelect: "none",
+            }}
+          >
+            {currentLabel}
+          </Box>
+        )}
+      </Box>
+
+      {/* label desktop */}
+      {mdUp && (
         <Box
           sx={{
-            display: { xs: "block", md: "none" },
+            writingMode: "vertical-rl",
+            transform: "rotate(180deg)",
             fontFamily: mono,
-            fontSize: 16,
+            fontSize: 14,
             letterSpacing: "0.06em",
             color: INK,
-            opacity: 0.95,
-            whiteSpace: "nowrap",
-            userSelect: "none",
+            opacity: 0.9,
+            ml: 1,
           }}
         >
           {currentLabel}
         </Box>
-      </Box>
+      )}
 
-      {/* Etiqueta vertical (solo desktop) */}
-      <Box
-        sx={{
-          display: { xs: "none", md: "block" },
-          mt: 2,
-          ml: 1,
-          writingMode: "vertical-rl",
-          textOrientation: "mixed",
-          transform: "rotate(180deg)",
-          fontFamily: mono,
-          fontSize: 14,
-          letterSpacing: "0.06em",
-          color: INK,
-          opacity: 0.9,
-          userSelect: "none",
-        }}
-      >
-        {currentLabel}
-      </Box>
-
-      {/* Logo con hover/focus (solo desktop) + linger 100ms */}
+      {/* logo */}
       <Box
         component={RouterLink}
         to={logoPath}
         onClick={close}
-        onMouseDown={handleLogoMouseDown}
-        aria-label="Ir al inicio (logo)"
         sx={{
           position: "relative",
-          display: "inline-block",
-          width: { xs: 40, md: 50 },
-          height: { xs: 40, md: 50 },
-          pb: 0.5,
-          [theme.breakpoints.up("md")]: {
-            "&:hover .logo-base": { opacity: 0 },
-            "&:hover .logo-hover": { opacity: 1 },
-            "&:focus-visible .logo-base": { opacity: 0 },
-            "&:focus-visible .logo-hover": { opacity: 1 },
-          },
+          width: 50,
+          height: 50,
+          "&:hover .logo-base": { opacity: 0 },
+          "&:hover .logo-hover": { opacity: 1 },
         }}
       >
         <Box
           component="img"
-          src={logoSrc || logoIcon}
+          src={logoSrc}
           alt={logoAlt}
           className="logo-base"
           sx={{
@@ -234,8 +223,6 @@ export default function NavbarVertical({
             width: "100%",
             height: "100%",
             transition: "opacity 160ms ease",
-            opacity: logoActive ? 0 : 1,
-            display: "block",
           }}
         />
         <Box
@@ -248,16 +235,16 @@ export default function NavbarVertical({
             inset: 0,
             width: "100%",
             height: "100%",
+            opacity: 0,
             transition: "opacity 160ms ease",
-            opacity: logoActive ? 1 : 0,
-            display: "block",
           }}
         />
       </Box>
     </Box>
   );
 
-  /** ==== OVERLAY ESCRITORIO ==== */
+  /* ───── Overlay desktop ───── */
+
   const DesktopOverlay =
     open && mdUp && (
       <>
@@ -267,7 +254,6 @@ export default function NavbarVertical({
             position: "fixed",
             inset: 0,
             zIndex: (t) => t.zIndex.modal + 1,
-            backgroundColor: "transparent",
           }}
         />
         <Box
@@ -279,63 +265,49 @@ export default function NavbarVertical({
             display: "flex",
             flexDirection: "column",
             gap: 2.5,
-            pointerEvents: "auto",
           }}
         >
-          {menuItems.map((it) => {
-            const isActive =
-              pathname === it.path || (it.path !== "/" && pathname.startsWith(it.path));
-            return (
-              <Box
-                key={it.label}
-                component={RouterLink}
-                to={it.path}
-                onClick={close}
-                sx={{
-                  position: "relative",
-                  width: "fit-content",
-                  textDecoration: "none",
-                  color: isActive ? ACCENT : INK,
-                  fontFamily: mono,
-                  fontSize: 28,
-                  letterSpacing: "0.04em",
-                  px: 1,
-                  fontWeight: isActive ? 700 : 400,
-                  transition: "color .12s ease, font-weight .12s ease",
-                  "&:hover": { color: ACCENT, fontWeight: 700 },
-                  "&::before, &::after": {
-                    content: '""',
-                    opacity: isActive ? 1 : 0,
-                    transition: "opacity 120ms ease",
-                  },
-                  "&::before": {
-                    content: '"("',
-                    position: "absolute",
-                    left: -14,
-                    top: 0,
-                    color: ACCENT,
-                    opacity: isActive ? 1 : 0,
-                  },
-                  "&::after": {
-                    content: '")"',
-                    position: "absolute",
-                    right: -14,
-                    top: 0,
-                    color: ACCENT,
-                    opacity: isActive ? 1 : 0,
-                  },
-                  "&:hover::before, &:hover::after": { opacity: 1 },
-                }}
-              >
-                {it.label}
+         {menuItems.map((it) => {
+          const isActive =
+            it.path &&
+            (pathname === it.path || pathname.startsWith(it.path + "/"));
+
+          const label = isActive ? `(${it.label})` : it.label;
+
+          const isAction = typeof it.action === "function";
+
+          return (
+            <Box
+              key={it.label}
+              component={isAction ? "button" : RouterLink}
+              to={!isAction ? it.path : undefined}
+              onClick={() => {
+                if (isAction) it.action();
+                close();
+              }}
+              sx={{
+                all: "unset",
+                cursor: "pointer",
+                fontFamily: mono,
+                fontSize: 28,
+                color: INK,
+                fontWeight: isActive ? 700 : 400,
+                "&:hover": {
+                  color: ACCENT,
+                  fontWeight: 700,
+                },
+              }}
+            >
+                {label}
               </Box>
             );
-          })}
+})}
         </Box>
       </>
     );
 
-  /** ==== MOBILE FULL-SCREEN ==== */
+  /* ───── Mobile full screen ───── */
+
   const MobileFullScreen =
     open && !mdUp && (
       <Box
@@ -344,41 +316,47 @@ export default function NavbarVertical({
           inset: 0,
           zIndex: (t) => t.zIndex.modal + 2,
           bgcolor: BG,
-          display: "flex",
-          flexDirection: "column",
           pl: `${NAV_WIDTH + 16}px`,
-          pr: 3,
           pt: 2,
         }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
+        onClick={(e) => e.target === e.currentTarget && close()}
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          {menuItems.map((it) => {
-            const isActive =
-              pathname === it.path || (it.path !== "/" && pathname.startsWith(it.path));
-            return (
-              <Box
-                key={it.label}
-                component={RouterLink}
-                to={it.path}
-                onClick={close}
-                sx={{
-                  textDecoration: "none",
-                  color: isActive ? ACCENT : INK,
-                  fontFamily: mono,
-                  fontSize: 32,
-                  letterSpacing: "0.04em",
-                  fontWeight: isActive ? 700 : 400,
-                  transition: "color .12s ease, font-weight .12s ease",
-                  "&:hover": { fontWeight: 700 },
-                }}
-              >
-                {isActive ? `(${it.label})` : it.label}
-              </Box>
-            );
-          })}
+              {menuItems.map((it) => {
+                const isActive =
+                  it.path &&
+                  (pathname === it.path || pathname.startsWith(it.path + "/"));
+
+                const label = isActive ? `(${it.label})` : it.label;
+
+                const isAction = typeof it.action === "function";
+
+                return (
+                  <Box
+                    key={it.label}
+                    component={isAction ? "button" : RouterLink}
+                    to={!isAction ? it.path : undefined}
+                    onClick={() => {
+                      if (isAction) it.action();
+                      close();
+                    }}
+                    sx={{
+                      all: "unset",
+                      cursor: "pointer",
+                      fontFamily: mono,
+                      fontSize: 28,
+                      color: INK,
+                      fontWeight: isActive ? 700 : 400,
+                      "&:hover": {
+                        color: ACCENT,
+                        fontWeight: 700,
+                      },
+                    }}
+                  >
+                    {label}
+    </Box>
+  );
+})}
         </Box>
       </Box>
     );
