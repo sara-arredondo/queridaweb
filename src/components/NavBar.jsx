@@ -280,6 +280,7 @@ export default function NavbarVertical({
             <Box
               key={it.label}
               component={isAction ? "button" : RouterLink}
+              type={isAction ? "button" : undefined}
               to={!isAction ? it.path : undefined}
               onClick={() => {
                 if (isAction) it.action();
@@ -335,6 +336,7 @@ export default function NavbarVertical({
                   <Box
                     key={it.label}
                     component={isAction ? "button" : RouterLink}
+                    type={isAction ? "button" : undefined}
                     to={!isAction ? it.path : undefined}
                     onClick={() => {
                       if (isAction) it.action();

@@ -1,3 +1,4 @@
+import { auth } from "../lib/firebase";
 
 export const publicMenu = [
   { label: "Manifiesto", path: "/manifiesto" },
