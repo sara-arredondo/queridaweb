@@ -23,7 +23,7 @@ export default function DashboardHeader() {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "baseline",
-        mb: 4,
+        mb: 10,
       }}
     >
       {/* Saludo */}

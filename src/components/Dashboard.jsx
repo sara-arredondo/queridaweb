@@ -30,7 +30,6 @@ export default function Dashboard() {
           gap: 4,
         }}
       >
-        <Divider sx={{ borderColor: "#1c1b1b", opacity: 1, my: 0, }} />
         <AddEntryGrid />
         <LatestEntries />
       </Box>
