@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../lib/firebase";
-import LoginContainer from "../components/LoginContainer";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { useEffect } from "react";
+
+import LoginContainer from "../components/LoginContainer";
 
 const ALLOWED_EMAILS = [
   "anakata@queridaproductora.com",
@@ -16,6 +19,13 @@ export default function Login() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate("/cms");
+    }
+  }, [user, authLoading]);
 
   const handleEmailLogin = async () => {
     if (!email || !password) {
@@ -27,34 +37,27 @@ export default function Login() {
     setError("");
 
     try {
-      const cred = await signInWithEmailAndPassword(auth, email, password);
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (e) {
+          console.error(e);
+          setError("Correo o contraseña incorrectos");
+          setLoading(false);
+        }
+      };
 
-      if (!ALLOWED_EMAILS.includes(cred.user.email)) {
-        await auth.signOut();
-        setError("No tienes acceso");
-        setLoading(false);
-        return;
+      if (authLoading) {
+        return null; 
       }
 
-      console.log("Login OK:", cred.user.email);
-      navigate("/cms"); // o /admin
-    } catch (e) {
-      console.error(e);
-      setError("Correo o contraseña incorrectos");
-    } finally {
-      setLoading(false);
+      return (
+        <LoginContainer
+          email={email}
+          password={password}
+          onEmailChange={setEmail}
+          onPasswordChange={setPassword}
+          onEmailLogin={handleEmailLogin}
+          loading={loading}
+          error={error}
+        />
+      );
     }
-  };
-
-  return (
-    <LoginContainer
-      email={email}
-      password={password}
-      onEmailChange={setEmail}
-      onPasswordChange={setPassword}
-      onEmailLogin={handleEmailLogin}
-      loading={loading}
-      error={error}
-    />
-  );
-}
