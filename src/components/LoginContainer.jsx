@@ -2,10 +2,14 @@ import { Box, Typography, Button, TextField } from "@mui/material";
 import LogoIcon from "../assets/logo_icon.svg";
 
 export default function LoginContainer({
-  onGoogleLogin,
-  onEmailLogin,
-  loading = false,
-  error = "",
+    email,
+    password,
+    onEmailChange,
+    onPasswordChange,
+    onEmailLogin,
+    onGoogleLogin,
+    loading,
+    error,
 }) {
 
   return (
@@ -68,6 +72,8 @@ export default function LoginContainer({
 
             <TextField
                 placeholder="mail"
+                value={email}
+                onChange={(e) => onEmailChange(e.target.value)}
                 size="small"
                 fullWidth
                 sx={{ mb: 1.5, borderRadius: 999}}
@@ -87,6 +93,8 @@ export default function LoginContainer({
 
             <TextField
                 placeholder="password"
+                value={password}
+                onChange={(e) => onPasswordChange(e.target.value)}
                 type="password"
                 size="small"
                 fullWidth
@@ -106,6 +114,7 @@ export default function LoginContainer({
 
             <Button
                 fullWidth
+                onClick={onEmailLogin}
                 sx={{
                 mt: 2,
                 borderRadius: 999,

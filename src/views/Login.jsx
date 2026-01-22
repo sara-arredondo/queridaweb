@@ -1,53 +1,58 @@
 import { useState } from "react";
-import {
-  GoogleAuthProvider,
-  signInWithPopup,
-} from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import LoginContainer from "../components/LoginContainer";
+import { useNavigate } from "react-router-dom";
 
-
-const ALLOWED_EMAIL = "anakata@queridaproductora.com ";
+const ALLOWED_EMAILS = [
+  "anakata@queridaproductora.com",
+  "sara.arredondo.giraldo@gmail.com",
+];
 
 export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const loginWithGoogle = async () => {
+  const navigate = useNavigate();
+
+  const handleEmailLogin = async () => {
+    if (!email || !password) {
+      setError("Completa correo y contraseña");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
+      const cred = await signInWithEmailAndPassword(auth, email, password);
 
-      const email = result.user.email;
-
-      if (email !== ALLOWED_EMAIL) {
+      if (!ALLOWED_EMAILS.includes(cred.user.email)) {
         await auth.signOut();
         setError("No tienes acceso");
+        setLoading(false);
         return;
       }
 
-      console.log("Acceso autorizado:", email);
-      // aquí luego rediriges
-    } catch (err) {
-      setError("Error al iniciar sesión");
-      console.error(err);
+      console.log("Login OK:", cred.user.email);
+      navigate("/cms"); // o /admin
+    } catch (e) {
+      console.error(e);
+      setError("Correo o contraseña incorrectos");
     } finally {
       setLoading(false);
     }
   };
 
-  const loginWithEmail = () => {
-    // se implementa al final, como dijimos
-    console.log("Login con correo (pendiente)");
-  };
-
   return (
     <LoginContainer
-      onGoogleLogin={loginWithGoogle}
-      onEmailLogin={loginWithEmail}
+      email={email}
+      password={password}
+      onEmailChange={setEmail}
+      onPasswordChange={setPassword}
+      onEmailLogin={handleEmailLogin}
       loading={loading}
       error={error}
     />
