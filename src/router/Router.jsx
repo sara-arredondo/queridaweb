@@ -9,29 +9,31 @@ import Producciones from  "../views/Producciones";
 import Nosotros from  "../views/Nosotros";
 import Notes from  "../views/Notes";
 import Login from "../views/Login";
-
+import Cms from "../views/Cms"
+import PrivateRoute from "./PrivateRoute";
 
 
 export default function Router() {
 
-  return (
-    <div>
-        <BrowserRouter>
-            <Routes>
-                <Route path="/login" element={<Login />} />
+    return (
+        <div>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/cms" element={<PrivateRoute> <Cms /> </PrivateRoute>} />
 
-                <Route element={<LayoutBase />}>
-                    <Route index element={<Home />} />
-                    <Route path="/manifiesto" element={<Manifiesto />} />
-                    <Route path="/servicios" element={<Servicios />} />
-                    <Route path="/producciones" element={<Producciones />} />
-                    <Route path="/nosotros" element={<Nosotros />} />
-                    <Route path="/notes" element={<Notes/>} />
-                </Route>
-                
-            </Routes>
-        </BrowserRouter>
-      
-    </div>
-  )
+                    <Route path="/" element={<LayoutBase />}>
+                        <Route index element={<Home />} />
+                        <Route path="/manifiesto" element={<Manifiesto />} />
+                        <Route path="/servicios" element={<Servicios />} />
+                        <Route path="/producciones" element={<Producciones />} />
+                        <Route path="/nosotros" element={<Nosotros />} />
+                        <Route path="/notes" element={<Notes/>} />
+                    </Route>
+
+                </Routes>
+            </BrowserRouter>
+        
+        </div>
+    )
 }
