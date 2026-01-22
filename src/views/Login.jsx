@@ -7,11 +7,6 @@ import { useEffect } from "react";
 
 import LoginContainer from "../components/LoginContainer";
 
-const ALLOWED_EMAILS = [
-  "anakata@queridaproductora.com",
-  "sara.arredondo.giraldo@gmail.com",
-];
-
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
