@@ -18,7 +18,7 @@ const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
 
 const DEFAULT_MENU = [
   { label: "Manifiesto", path: "/manifiesto" },
-  { label: "Producciones", path: "/producciones" },
+  { label: "Proyectos", path: "/proyectos" },
   { label: "Servicios", path: "/servicios" },
   { label: "Nosotros", path: "/nosotros" },
   { label: "Notas", path: "/notes" },

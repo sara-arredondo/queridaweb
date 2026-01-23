@@ -171,31 +171,34 @@ export default function ProduccionesContainer({ items = [] }) {
           flexShrink: 0,
         }}
       >
-        {filters.map((f) => (
-          <Button
-            key={f.value}
-            onClick={() => setActiveFilter(f.value)}
-            disableRipple
-            sx={{
-              textTransform: "none",
-              fontFamily: "inherit",
-              color: activeFilter === f.value ? "#1c1b1b" : "#777",
-              borderBottom:
-                activeFilter === f.value
-                  ? "2px solid #1c1b1b"
-                  : "2px solid transparent",
-              borderRadius: 0,
-              px: 0,
-              minWidth: "auto",
-              "&:hover": {
-                bgcolor: "transparent",
-                color: "#9fe897",
-              },
-            }}
-          >
-            {f.label}
-          </Button>
-        ))}
+          {filters.map((f) => {
+            const isActive = activeFilter === f.value;
+
+            return (
+              <Button
+                key={f.value}
+                onClick={() => setActiveFilter(f.value)}
+                disableRipple
+                sx={{
+                  textTransform: "none",
+                  fontFamily: "inherit",
+                  fontSize: 16,
+                  fontWeight: isActive ? 700 : 400,
+                  color: "#1c1b1b",
+                  px: 0,
+                  minWidth: "auto",
+                  bgcolor: "transparent",
+
+                  "&:hover": {
+                    bgcolor: "transparent",
+                    fontWeight: 700,
+                  },
+                }}
+              >
+                {isActive ? `(${f.label})` : f.label}
+              </Button>
+            );
+          })}
       </Box>
 
       {/* CARDS */}

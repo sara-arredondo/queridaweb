@@ -2,7 +2,7 @@ import { auth } from "../lib/firebase";
 
 export const publicMenu = [
   { label: "Manifiesto", path: "/manifiesto" },
-  { label: "Producciones", path: "/producciones" },
+  { label: "Proyectos", path: "/proyectos" },
   { label: "Servicios", path: "/servicios" },
   { label: "Nosotros", path: "/nosotros" },
   { label: "Notas", path: "/notes" },
