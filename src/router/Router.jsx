@@ -37,7 +37,11 @@ export default function Router() {
           <Route index element={<Home />} />
           <Route path="manifiesto" element={<Manifiesto />} />
           <Route path="servicios" element={<Servicios />} />
-          <Route path="proyectos" element={<Producciones />} />
+
+          <Route path="proyectos" element={<Producciones />}>
+            <Route path=":tipo" element={<Producciones />} />
+          </Route>
+          
           <Route path="nosotros" element={<Nosotros />} />
           <Route path="notes" element={<Notes />} />
         </Route>

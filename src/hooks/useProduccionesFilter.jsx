@@ -1,47 +1,50 @@
-import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+const normalize = (str) =>
+  str.toLowerCase().replace(/\s+/g, "-");
 
 export function useProduccionesFilter(items = []) {
-    const [searchParams, setSearchParams] = useSearchParams();
-    
-    const activeFilter = searchParams.get("tipo") ?? "ALL";
+  const { tipo } = useParams();
+  const navigate = useNavigate();
 
-    const filters = useMemo(() => {
-        const tipos = Array.from(
-        new Set(items.map((item) => item.tipo).filter(Boolean))
-        );
+  const activeFilter = tipo ?? "ALL";
 
-        return [
-        { label: "Todos", value: "ALL" },
-        ...tipos.map((tipo) => ({
-            label: tipo,
-            value: tipo,
-            slug: tipo.toLowerCase().replace(/\s+/g, "-"),
-        })),
-        ];
-    }, [items]);
+  const filters = useMemo(() => {
+    const tipos = Array.from(
+      new Set(items.map((item) => item.tipo).filter(Boolean))
+    );
 
-    const filteredItems = useMemo(() => {
-        if (activeFilter === "ALL") return items;
-        return items.filter(
-        (item) =>
-            item.tipo?.toLowerCase() === activeFilter.toLowerCase()
-        );
-    }, [items, activeFilter]);
+    return [
+      { label: "Todos", value: "ALL" },
+      ...tipos.map((t) => ({
+        label: t,
+        value: normalize(t),
+        original: t,
+      })),
+    ];
+  }, [items]);
 
-    const setActiveFilter = (value) => {
-        if (value === "ALL") {
-        searchParams.delete("tipo");
-        setSearchParams(searchParams);
-        } else {
-        setSearchParams({ tipo: value });
-        }
-    };
+  const filteredItems = useMemo(() => {
+    if (activeFilter === "ALL") return items;
 
-    return {
-        filters,
-        activeFilter,
-        setActiveFilter,
-        filteredItems,
-    };
+    return items.filter(
+      (item) => normalize(item.tipo) === activeFilter
+    );
+  }, [items, activeFilter]);
+
+  const setActiveFilter = (value) => {
+    if (value === "ALL") {
+      navigate("/proyectos");
+    } else {
+      navigate(`/proyectos/${value}`);
     }
+  };
+
+  return {
+    filters,
+    activeFilter,
+    setActiveFilter,
+    filteredItems,
+  };
+}

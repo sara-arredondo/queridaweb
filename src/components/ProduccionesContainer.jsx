@@ -172,7 +172,9 @@ export default function ProduccionesContainer({ items = [] }) {
         }}
       >
           {filters.map((f) => {
-            const isActive = activeFilter === f.value;
+            const isActive =
+              f.value === activeFilter ||
+              (activeFilter === "ALL" && f.value === "ALL");
 
             return (
               <Button
@@ -182,17 +184,16 @@ export default function ProduccionesContainer({ items = [] }) {
                 sx={{
                   textTransform: "none",
                   fontFamily: "inherit",
-                  fontSize: 16,
                   fontWeight: isActive ? 700 : 400,
+                  bgcolor: "transparent",
                   color: "#1c1b1b",
                   px: 0,
                   minWidth: "auto",
-                  bgcolor: "transparent",
 
                   "&:hover": {
-                    bgcolor: "transparent",
+                    color: "#9fe897",
                     fontWeight: 700,
-                  },
+                  }
                 }}
               >
                 {isActive ? `(${f.label})` : f.label}
