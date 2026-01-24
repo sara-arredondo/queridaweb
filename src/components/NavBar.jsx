@@ -18,7 +18,7 @@ const mono = `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`;
 
 const DEFAULT_MENU = [
   { label: "Manifiesto", path: "/manifiesto" },
-  { label: "Proyectos", path: "/proyectos" },
+  { label: "Producciones", path: "/producciones" },
   { label: "Servicios", path: "/servicios" },
   { label: "Nosotros", path: "/nosotros" },
   { label: "Notas", path: "/notes" },
@@ -48,7 +48,6 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
         display: "grid",
         placeItems: "center",
         borderRadius: "999px",
-        outline: "none",
         position: "relative",
         "&:hover": { filter: "brightness(0.9)" },
         ...sx,
@@ -57,14 +56,12 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
       {/* dots */}
       <Box
         sx={{
-          position: "relative",
-          width: size,
-          height: size / 2.2,
           display: "flex",
           gap: `${gap}px`,
           opacity: open ? 0 : 1,
           transform: open ? "scale(.75)" : "scale(1)",
-          transition: "opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)",
+          transition:
+            "opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)",
         }}
       >
         {[0, 1, 2].map((i) => (
@@ -85,15 +82,13 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
         sx={{
           position: "absolute",
           inset: 0,
-          display: "grid",
-          placeItems: "center",
           "&::before, &::after": {
             content: '""',
             position: "absolute",
-            width: `${lineW}px`,
-            height: `${lineH}px`,
+            width: lineW,
+            height: lineH,
             backgroundColor: color,
-            borderRadius: `${lineH}px`,
+            borderRadius: lineH,
             left: "50%",
             top: "50%",
             transformOrigin: "center",
@@ -104,12 +99,12 @@ function ToggleMenuButton({ open, onClick, size = 28, color = INK, sx }) {
           "&::before": {
             transform: open
               ? "translate(-50%, -50%) rotate(45deg)"
-              : "translate(-50%, -50%) rotate(0deg) scaleX(0)",
+              : "translate(-50%, -50%) scaleX(0)",
           },
           "&::after": {
             transform: open
               ? "translate(-50%, -50%) rotate(-45deg)"
-              : "translate(-50%, -50%) rotate(0deg) scaleX(0)",
+              : "translate(-50%, -50%) scaleX(0)",
           },
         }}
       />
@@ -150,15 +145,24 @@ export default function NavbarVertical({
         position: "fixed",
         left: 0,
         top: 0,
-        width: NAV_WIDTH,
+
+        // ⭐ CLAVE DEL FIX
+        width: mdUp ? NAV_WIDTH : "auto",
+
         height: "100dvh",
-        bgcolor: BG,
+
+        bgcolor: {
+          xs: "transparent",
+          md: BG,
+        },
+
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         pt: 2,
         pl: 2,
         pb: 1.5,
+
         zIndex: (t) => t.zIndex.modal + 400,
       }}
     >
@@ -166,19 +170,7 @@ export default function NavbarVertical({
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <ToggleMenuButton open={open} onClick={toggle} />
 
-        {!mdUp && (
-          <Box
-            sx={{
-              fontFamily: mono,
-              fontSize: 16,
-              letterSpacing: "0.06em",
-              color: INK,
-              userSelect: "none",
-            }}
-          >
-            {currentLabel}
-          </Box>
-        )}
+        
       </Box>
 
       {/* label desktop */}
@@ -267,42 +259,35 @@ export default function NavbarVertical({
             gap: 2.5,
           }}
         >
-         {menuItems.map((it) => {
-          const isActive =
-            it.path &&
-            (pathname === it.path || pathname.startsWith(it.path + "/"));
+          {menuItems.map((it) => {
+            const isActive =
+              pathname === it.path ||
+              pathname.startsWith(it.path + "/");
 
-          const label = isActive ? `(${it.label})` : it.label;
+            const label = isActive ? `(${it.label})` : it.label;
 
-          const isAction = typeof it.action === "function";
-
-          return (
-            <Box
-              key={it.label}
-              component={isAction ? "button" : RouterLink}
-              type={isAction ? "button" : undefined}
-              to={!isAction ? it.path : undefined}
-              onClick={() => {
-                if (isAction) it.action();
-                close();
-              }}
-              sx={{
-                all: "unset",
-                cursor: "pointer",
-                fontFamily: mono,
-                fontSize: 28,
-                color: INK,
-                fontWeight: isActive ? 700 : 400,
-                "&:hover": {
-                  color: ACCENT,
-                  fontWeight: 700,
-                },
-              }}
-            >
+            return (
+              <Box
+                key={it.label}
+                component={RouterLink}
+                to={it.path}
+                onClick={close}
+                sx={{
+                  all: "unset",
+                  cursor: "pointer",
+                  fontFamily: mono,
+                  fontSize: 28,
+                  fontWeight: isActive ? 700 : 400,
+                  "&:hover": {
+                    color: ACCENT,
+                    fontWeight: 700,
+                  },
+                }}
+              >
                 {label}
               </Box>
             );
-})}
+          })}
         </Box>
       </>
     );
@@ -322,43 +307,38 @@ export default function NavbarVertical({
         }}
         onClick={(e) => e.target === e.currentTarget && close()}
       >
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              {menuItems.map((it) => {
-                const isActive =
-                  it.path &&
-                  (pathname === it.path || pathname.startsWith(it.path + "/"));
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3,  alignItems: "flex-end", mr: 5, }}>
+          {menuItems.map((it) => {
+            const isActive =
+              pathname === it.path ||
+              pathname.startsWith(it.path + "/");
 
-                const label = isActive ? `(${it.label})` : it.label;
+            const label = isActive ? `(${it.label})` : it.label;
 
-                const isAction = typeof it.action === "function";
-
-                return (
-                  <Box
-                    key={it.label}
-                    component={isAction ? "button" : RouterLink}
-                    type={isAction ? "button" : undefined}
-                    to={!isAction ? it.path : undefined}
-                    onClick={() => {
-                      if (isAction) it.action();
-                      close();
-                    }}
-                    sx={{
-                      all: "unset",
-                      cursor: "pointer",
-                      fontFamily: mono,
-                      fontSize: 28,
-                      color: INK,
-                      fontWeight: isActive ? 700 : 400,
-                      "&:hover": {
-                        color: ACCENT,
-                        fontWeight: 700,
-                      },
-                    }}
-                  >
-                    {label}
-    </Box>
-  );
-})}
+            return (
+              <Box
+                key={it.label}
+                component={RouterLink}
+                to={it.path}
+                onClick={close}
+                sx={{
+                  all: "unset",
+                  cursor: "pointer",
+                  fontFamily: mono,
+                  fontSize: 28,
+                  color: INK,
+                  fontWeight: isActive ? 700 : 400,
+                  color: isActive ? ACCENT : INK,
+                  "&:hover": {
+                    color: ACCENT,
+                    fontWeight: 700,
+                  },
+                }}
+              >
+                {label}
+              </Box>
+            );
+          })}
         </Box>
       </Box>
     );

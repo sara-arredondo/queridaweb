@@ -1,8 +1,12 @@
-import React from "react";
-import { Box } from "@mui/material";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
 import HeroTypewriterController from "./HeroTypewriterController";
+import Hero from "./Hero";
+
 
 export default function HomeContainer() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
   return (
     <Box
       component="main"
@@ -14,13 +18,28 @@ export default function HomeContainer() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        boxSizing: "border-box",
         bgcolor: "#F7F3E8",
         color: "#1c1b1b",
         fontFamily: `"Courier Prime", ui-monospace, Menlo, Consolas, monospace`,
+        margin: { xs: "15px", md: 0 },
       }}
     >
-      <HeroTypewriterController />
+      {isMobile ? (
+        <Hero
+          scene="Int. Oficina – Día"
+          titleFull="Es querida"
+          titleTyped="Es querida"
+          linesTyped={[
+            "la casi amada",
+            "y la que es amada",
+            "intensamente",
+          ]}
+          cursorAt={null}
+          indentPx={0}
+        />
+      ) : (
+        <HeroTypewriterController />
+      )}
     </Box>
   );
 }

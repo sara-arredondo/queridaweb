@@ -75,7 +75,7 @@ export default function Hero({
             lineHeight: 1.05,
             fontWeight: 700,
             letterSpacing: "0.01em",
-            fontSize: { xs: 34, sm: 44, md: 56, lg: 72 },
+            fontSize: { xs: 30, sm: 44, md: 56, lg: 72 },
             fontFamily: mono,
           }}
         >
@@ -131,7 +131,7 @@ export default function Hero({
                 lineHeight: 1.2,
                 fontWeight: 700,
                 letterSpacing: "0.01em",
-                fontSize: { xs: 36, sm: 36, md: 44, lg: 44 },
+                fontSize: { xs: 30, sm: 36, md: 44, lg: 44 },
                 position: "relative",
                 fontFamily: mono,
               }}

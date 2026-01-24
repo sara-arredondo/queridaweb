@@ -65,6 +65,7 @@ export default function AddEntryGrid() {
 
               "&:hover": {
                 backgroundColor: "#9fe897",
+                fontWeight: "700",
               },
 
               "&:focus-visible": {

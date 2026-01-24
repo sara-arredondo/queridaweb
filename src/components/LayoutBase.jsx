@@ -1,44 +1,52 @@
 import * as React from "react";
-import { Box, CssBaseline } from "@mui/material";
+import { Box, CssBaseline, useTheme, useMediaQuery } from "@mui/material";
 import NavbarVertical, { NAV_WIDTH } from "./NavBar";
 import { Outlet } from "react-router-dom";
 
-
 export default function LayoutBase({ menuItems }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
   return (
     <Box
       sx={{
         minHeight: "100vh",
-        display: "flex",           // <-- FLEX
+        display: "flex",
         flexDirection: "row",
         bgcolor: "#F7F3E8",
       }}
     >
       <CssBaseline />
 
-      {/* Columna izquierda: navbar de ancho fijo */}
+      {/* NAVBAR */}
       <Box
         sx={{
-          width: `${NAV_WIDTH}px`,
-          flex: "0 0 auto",        // no crecer, no encoger
-          position: "sticky",      // se queda visible al hacer scroll
+          width: isMobile ? "auto" : `${NAV_WIDTH}px`,
+          flex: isMobile ? "0 0 auto" : "0 0 auto",
+
+          position: isMobile ? "fixed" : "sticky",
           top: 0,
+          left: 0,
+          height: "100vh",
+
           zIndex: (theme) => theme.zIndex.drawer + 2,
-          alignSelf: "stretch",    // alto = contenedor
+
+          bgcolor: isMobile ? "transparent" : "inherit",
         }}
       >
         <NavbarVertical menuItems={menuItems} />
       </Box>
 
-      {/* Columna derecha: MAIN ocupa todo el resto */}
+      {/* MAIN */}
       <Box
         component="main"
         sx={{
-          flex: "1 1 auto",        // crecer y encoger
-          minWidth: 0,             // <-- clave en flex para evitar overflow horizontal   
-           display: "flex",            // ⬅️ CLAVE
-          flexDirection: "column",    // ⬅️ CLAVE
-          minHeight: 0,               // ⬅️ CLAVE
+          flex: "1 1 auto",
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
+          width: "100%",
         }}
       >
         <Outlet />
