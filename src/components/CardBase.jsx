@@ -5,7 +5,7 @@ import { Box } from "@mui/material";
 const CARD_D =
   "M581.73,472.62l-68.19-43.61V.5H.5v759.99c0,10.19,8.26,18.45,18.45,18.45h557.41c11.36,0,20.57-9.21,20.57-20.57v-257.99c0-11.24-5.73-21.71-15.2-27.77h0Z";
 
-/* ViewBox */
+/* ViewBox original del SVG */
 const VB_W = 600;
 const VB_H = 800;
 
@@ -16,14 +16,17 @@ const TAB_CX = (TAB_SEAM_X + TAB_RIGHT_INNER) / 2;
 const TAB_CY = 620;
 const TAB_FS = 24;
 
-/* Debug */
-const SHOW_GUIDES = false;
-
 /* ========= STYLES ========= */
 const styles = {
   root: {
     width: "100%",
-    aspectRatio: `${VB_W} / ${VB_H}`,
+    aspectRatio: "3 / 4",      // 👈 AQUÍ se define el tamaño real
+    display: "block",
+  },
+
+  svg: {
+    width: "100%",
+    height: "100%",
     display: "block",
   },
 
@@ -107,7 +110,7 @@ const styles = {
       '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
     fontSize: TAB_FS,
     letterSpacing: ".06em",
-    fill: "#",
+    fill: "#1c1b1b",
   },
 };
 
@@ -117,7 +120,6 @@ export default function CardBase({
   year,
   tipo,
   categoria: categoriaProp,
-  director,
   etiquetas = [],
   alt = "",
 }) {
@@ -125,16 +127,13 @@ export default function CardBase({
   const [broken, setBroken] = React.useState(false);
 
   const categoria = categoriaProp ?? tipo ?? "";
-  const dirText =
-    director && String(director).trim() ? director : "—";
 
   return (
     <Box sx={styles.root}>
       <svg
         viewBox={`0 0 ${VB_W} ${VB_H}`}
-        width="100%"
-        height="100%"
         preserveAspectRatio="xMidYMid meet"
+        style={styles.svg}
       >
         <defs>
           <filter
@@ -184,7 +183,7 @@ export default function CardBase({
           <path d={CARD_D} fill="#F7F3E8" stroke="rgba(0,0,0,.06)" />
         </g>
 
-        {/* Contenido */}
+        {/* Contenido HTML */}
         <foreignObject
           x="0"
           y="0"
@@ -201,7 +200,7 @@ export default function CardBase({
                 ) : (
                   <img
                     src={img_portada}
-                    alt={alt || `${tipo ?? "Producción"} ${year ?? ""}`}
+                    alt={alt || name}
                     onError={() => setBroken(true)}
                     draggable={false}
                     loading="lazy"
@@ -239,24 +238,6 @@ export default function CardBase({
 
         {/* Texto de pestaña */}
         <g clipPath={`url(#${uid}-clip)`}>
-          {SHOW_GUIDES && (
-            <>
-              <line
-                x1={TAB_SEAM_X}
-                y1="0"
-                x2={TAB_SEAM_X}
-                y2={VB_H}
-                stroke="rgba(255,0,0,.35)"
-              />
-              <circle
-                cx={TAB_CX}
-                cy={TAB_CY}
-                r="6"
-                fill="red"
-                opacity=".6"
-              />
-            </>
-          )}
           <text
             x={TAB_CX}
             y={TAB_CY}

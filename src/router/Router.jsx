@@ -41,7 +41,7 @@ export default function Router() {
           <Route path="proyectos" element={<Producciones />}>
             <Route path=":tipo" element={<Producciones />} />
           </Route>
-          
+
           <Route path="nosotros" element={<Nosotros />} />
           <Route path="notes" element={<Notes />} />
         </Route>
