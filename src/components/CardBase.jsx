@@ -50,7 +50,7 @@ const styles = {
   },
 
   imageWrapper: {
-    borderRadius: "18px",
+    borderRadius: "0px",
     outline: "1px solid rgba(0,0,0,.12)",
     background: "#F7F3E8",
     overflow: "hidden",

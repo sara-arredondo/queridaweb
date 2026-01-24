@@ -142,6 +142,7 @@ export default function ProduccionesContainer({ items = [] }) {
                 "&:hover": {
                   color: "#9fe897",
                   fontWeight: 700,
+                  backgroundColor: "transparent", 
                 },
               }}
             >

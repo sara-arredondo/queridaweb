@@ -93,7 +93,7 @@ export default function HeroTypewriterController() {
       {
         key: "que es",
         src: produccionesPath,
-        onClick: () => navigate("/producciones"),
+        onClick: () => navigate("/proyectos"),
       },
     ],
     [
