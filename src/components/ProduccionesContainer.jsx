@@ -3,6 +3,7 @@ import { Box, Button } from "@mui/material";
 import CardBase from "../components/CardBase";
 import { useProduccionesFilter } from "../hooks/useProduccionesFilter";
 import { useStackedCardsMotion } from "../hooks/useStackedCardsMotion";
+import Filter from "../components/Filter";
 
 export default function ProduccionesContainer({ items = [] }) {
   // -----------------------------
@@ -114,43 +115,11 @@ export default function ProduccionesContainer({ items = [] }) {
       }}
     >
       {/* FILTROS */}
-      <Box
-        sx={{
-          flexShrink: 0,
-          display: "flex",
-          justifyContent: "center",
-          gap: 2,
-          px: 2,
-          py: 2,
-        }}
-      >
-        {filters.map((f) => {
-          const active =
-            f.value === activeFilter ||
-            (activeFilter === "ALL" && f.value === "ALL");
-
-          return (
-            <Button
-              key={f.value}
-              onClick={() => setActiveFilter(f.value)}
-              disableRipple
-              sx={{
-                textTransform: "none",
-                fontFamily: "inherit",
-                fontWeight: active ? 700 : 400,
-                color: "#1c1b1b",
-                "&:hover": {
-                  color: "#9fe897",
-                  fontWeight: 700,
-                  backgroundColor: "transparent", 
-                },
-              }}
-            >
-              {active ? `(${f.label})` : f.label}
-            </Button>
-          );
-        })}
-      </Box>
+      <Filter
+        filters={filters}
+        activeFilter={activeFilter}
+        onChange={setActiveFilter}
+      />
 
       {/* =============================
           ÁREA DE CARDS (CENTRADA)
