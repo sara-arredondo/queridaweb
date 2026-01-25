@@ -145,8 +145,6 @@ export default function NavbarVertical({
         position: "fixed",
         left: 0,
         top: 0,
-
-        // ⭐ CLAVE DEL FIX
         width: mdUp ? NAV_WIDTH : "auto",
 
         height: "100dvh",

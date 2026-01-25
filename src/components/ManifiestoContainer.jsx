@@ -109,6 +109,7 @@ export default function ManifiestoContainer({
 }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const mobileText = poems.p5;
 
   const {
     pageCount = 4,
@@ -134,6 +135,39 @@ export default function ManifiestoContainer({
     wheelPaging,
     wheelCooldownMs,
   });
+
+  if (isMobile && mobileText) {
+
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        bgcolor: bg,
+        color: fg,
+        py: 6,
+        ml: 0,
+      }}
+    >
+      
+      {/* TEXTO CONTINUO MOBILE */}
+      <Poem text={mobileText} maxW={720} />
+
+      {/* CORAZÓN */}
+      <Box sx={{ mb: 6, display: "flex", justifyContent: "center" }}>
+        <Box
+          component="img"
+          src={assets.corazon}
+          alt="Corazón"
+          sx={{
+            width: 220,
+            objectFit: "contain",
+          }}
+        />
+      </Box>
+
+    </Box>
+  );
+}
 
   return (
     <>
