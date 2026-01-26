@@ -1,14 +1,25 @@
 import * as React from "react";
-import { Box, Button } from "@mui/material";
-import CardBase from "../components/CardBase";
+
+import { Box, Button, useTheme, useMediaQuery } from "@mui/material";
 import { useProduccionesFilter } from "../hooks/useProduccionesFilter";
 import { useStackedCardsMotion } from "../hooks/useStackedCardsMotion";
+
 import Filter from "../components/Filter";
+import CardBase from "../components/CardBase";
 
 export default function ProduccionesContainer({ items = [] }) {
-  // -----------------------------
-  // FILTROS
-  // -----------------------------
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const [openFilters, setOpenFilters] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isMobile) setOpenFilters(false);
+  }, [isMobile]);
+
+    // -----------------------------
+    // FILTROS
+    // -----------------------------
   const {
     filters,
     activeFilter,
@@ -16,9 +27,9 @@ export default function ProduccionesContainer({ items = [] }) {
     filteredItems,
   } = useProduccionesFilter(items);
 
-  // -----------------------------
-  // CONSTANTES
-  // -----------------------------
+    // -----------------------------
+    // CONSTANTES
+    // -----------------------------
   const CARD_W = 500;
   const OVERLAP = 0.8;
 
@@ -39,10 +50,11 @@ export default function ProduccionesContainer({ items = [] }) {
   });
 
   // Reset hover + scroll
-  React.useEffect(() => {
-    setHovered(null);
-    scrollerRef.current?.scrollTo({ left: 0 });
-  }, [activeFilter]);
+React.useEffect(() => {
+  setHovered(null);
+  scrollerRef.current?.scrollTo({ left: 0 });
+  setOpenFilters(false); // 👈 ESTO es lo que faltaba
+}, [activeFilter]);
 
   // -----------------------------
   // SCROLL INERCIAL
@@ -115,11 +127,83 @@ export default function ProduccionesContainer({ items = [] }) {
       }}
     >
       {/* FILTROS */}
-      <Filter
-        filters={filters}
-        activeFilter={activeFilter}
-        onChange={setActiveFilter}
-      />
+      {isMobile ? (
+        <>
+          {/* Toggle estilo navbar */}
+          <Box
+            sx={{
+              position: "fixed",
+              top: 16,
+              right: 16,
+              zIndex: (t) => t.zIndex.modal + 300,
+            }}
+          >
+            <Button
+              onClick={() => setOpenFilters((v) => !v)}
+              sx={{
+                all: "unset",
+                cursor: "pointer",
+                fontFamily: '"Courier Prime", monospace',
+                fontSize: 14,
+                letterSpacing: "0.06em",
+                color: "#1c1b1b",
+              }}
+            >
+              {openFilters ? "Cerrar" : "Filtros"}
+            </Button>
+          </Box>
+
+          {/* Overlay tipo navbar mobile */}
+          {openFilters && (
+            <Box
+              sx={{
+                position: "fixed",
+                inset: 0,
+                zIndex: (t) => t.zIndex.modal + 200,
+                bgcolor: "#F7F3E8",
+                pt: 10,
+                pr: 4,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-end",
+                gap: 3,
+              }}
+              onClick={(e) =>
+                e.target === e.currentTarget && setOpenFilters(false)
+              }
+            >
+              {filters.map((f) => {
+                const active =
+                  f.value === activeFilter ||
+                  (activeFilter === "ALL" && f.value === "ALL");
+
+                return (
+                  <Box
+                    key={f.value}
+                    onClick={() => setActiveFilter(f.value)}
+                    sx={{
+                      cursor: "pointer",
+                      fontFamily: '"Courier Prime", monospace',
+                      fontSize: 28,
+                      fontWeight: active ? 700 : 400,
+                      color: active ? "#9fe897" : "#1c1b1b",
+                    }}
+                  >
+                    {active ? `(${f.label})` : f.label}
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </>
+      ) : (
+        <Filter
+          filters={filters}
+          activeFilter={activeFilter}
+          onChange={setActiveFilter}
+        />
+      )}
+
 
       {/* =============================
           ÁREA DE CARDS (CENTRADA)

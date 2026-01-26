@@ -1,11 +1,22 @@
 import * as React from "react";
 import { Box, CssBaseline, useTheme, useMediaQuery } from "@mui/material";
-import NavbarVertical, { NAV_WIDTH } from "./NavBar";
+import NavBarContainer from "./NavBarContainer";
+import { NAV_WIDTH } from "./NavBar";
 import { Outlet } from "react-router-dom";
 
 export default function LayoutBase({ menuItems }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
+  const [menuOpen, setMenuOpen] = React.useState(false);
+
+  const handleToggleMenu = () => {
+    setMenuOpen((v) => !v);
+  };
+
+  const handleCloseMenu = () => {
+    setMenuOpen(false);
+  };
 
   return (
     <Box
@@ -22,7 +33,7 @@ export default function LayoutBase({ menuItems }) {
       <Box
         sx={{
           width: isMobile ? "auto" : `${NAV_WIDTH}px`,
-          flex: isMobile ? "0 0 auto" : "0 0 auto",
+          flex: "0 0 auto",
 
           position: isMobile ? "fixed" : "sticky",
           top: 0,
@@ -30,11 +41,17 @@ export default function LayoutBase({ menuItems }) {
           height: "100vh",
 
           zIndex: (theme) => theme.zIndex.drawer + 2,
-
           bgcolor: isMobile ? "transparent" : "inherit",
         }}
       >
-        <NavbarVertical menuItems={menuItems} />
+        <NavBarContainer
+          isOpen={menuOpen}
+          onToggle={handleToggleMenu}
+          onClose={handleCloseMenu}
+          menuItems={menuItems}
+          logoPath="/"
+          logoAlt="Logo"
+        />
       </Box>
 
       {/* MAIN */}
