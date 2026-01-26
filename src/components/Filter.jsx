@@ -4,15 +4,13 @@ export default function Filter({
   filters = [],
   activeFilter,
   onChange,
-  mobile = false,
 }) {
   return (
     <Box
       sx={{
+        flexShrink: 0,
         display: "flex",
-        flexDirection: mobile ? "column" : "row",
         justifyContent: "center",
-        alignItems: "center",
         gap: 2,
         px: 2,
         py: 2,
@@ -28,13 +26,11 @@ export default function Filter({
             key={f.value}
             onClick={() => onChange(f.value)}
             disableRipple
-            fullWidth={mobile}
             sx={{
               textTransform: "none",
               fontFamily: "inherit",
               fontWeight: active ? 700 : 400,
               color: "#1c1b1b",
-              justifyContent: mobile ? "flex-start" : "center",
               "&:hover": {
                 color: "#9fe897",
                 fontWeight: 700,

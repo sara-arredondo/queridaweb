@@ -174,8 +174,8 @@ export default function NavBar({
             inset: 0,
             zIndex: (t) => t.zIndex.modal + 2,
             bgcolor: BG,
-            pl: `${NAV_WIDTH + 16}px`,
-            pt: 2,
+            pt: 10,
+            pl: 4,
           }}
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
@@ -184,7 +184,7 @@ export default function NavBar({
               display: "flex",
               flexDirection: "column",
               gap: 3,
-              alignItems: "flex-end",
+              alignItems: "left",
               mr: 5,
             }}
           >

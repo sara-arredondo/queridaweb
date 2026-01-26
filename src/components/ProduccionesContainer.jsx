@@ -3,23 +3,38 @@ import * as React from "react";
 import { Box, Button, useTheme, useMediaQuery } from "@mui/material";
 import { useProduccionesFilter } from "../hooks/useProduccionesFilter";
 import { useStackedCardsMotion } from "../hooks/useStackedCardsMotion";
+import { useOutletContext } from "react-router-dom";
 
 import Filter from "../components/Filter";
 import CardBase from "../components/CardBase";
+import ToggleMenuButton from "../components/ToggleMenuButton";
+
 
 export default function ProduccionesContainer({ items = [] }) {
-
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
+  // 🔑 Estado del menú general (viene del Layout)
+  const { isMenuOpen } = useOutletContext() ?? {};
+
+  // -----------------------------
+  // FILTROS (estado mobile)
+  // -----------------------------
   const [openFilters, setOpenFilters] = React.useState(false);
 
+  // Si cambia a desktop, cerramos filtros mobile
   React.useEffect(() => {
-    if (isMobile) setOpenFilters(false);
+    if (!isMobile) setOpenFilters(false);
   }, [isMobile]);
 
-    // -----------------------------
-    // FILTROS
-    // -----------------------------
+  // Si se abre el menú general, cerramos filtros
+  React.useEffect(() => {
+    if (isMenuOpen) setOpenFilters(false);
+  }, [isMenuOpen]);
+
+  // -----------------------------
+  // LÓGICA DE FILTROS
+  // -----------------------------
   const {
     filters,
     activeFilter,
@@ -27,14 +42,14 @@ export default function ProduccionesContainer({ items = [] }) {
     filteredItems,
   } = useProduccionesFilter(items);
 
-    // -----------------------------
-    // CONSTANTES
-    // -----------------------------
+  // -----------------------------
+  // CONSTANTES CARDS
+  // -----------------------------
   const CARD_W = 500;
   const OVERLAP = 0.8;
 
   // -----------------------------
-  // ESTADOS
+  // ESTADOS UI
   // -----------------------------
   const scrollerRef = React.useRef(null);
   const [hovered, setHovered] = React.useState(null);
@@ -42,19 +57,20 @@ export default function ProduccionesContainer({ items = [] }) {
   // -----------------------------
   // STACK / MOTION
   // -----------------------------
-  const { shift, getZIndex, getTransform } = useStackedCardsMotion({
-    length: filteredItems.length,
-    hovered,
-    cardWidth: CARD_W,
-    overlap: OVERLAP,
-  });
+  const { shift, getZIndex, getTransform } =
+    useStackedCardsMotion({
+      length: filteredItems.length,
+      hovered,
+      cardWidth: CARD_W,
+      overlap: OVERLAP,
+    });
 
-  // Reset hover + scroll
-React.useEffect(() => {
-  setHovered(null);
-  scrollerRef.current?.scrollTo({ left: 0 });
-  setOpenFilters(false); // 👈 ESTO es lo que faltaba
-}, [activeFilter]);
+  // Reset hover + scroll + cerrar filtros al cambiar filtro
+  React.useEffect(() => {
+    setHovered(null);
+    scrollerRef.current?.scrollTo({ left: 0 });
+    setOpenFilters(false);
+  }, [activeFilter]);
 
   // -----------------------------
   // SCROLL INERCIAL
@@ -79,7 +95,11 @@ React.useEffect(() => {
       const n = (e.clientX - rect.left) / rect.width;
       let d = (n - 0.5) * 2;
       if (Math.abs(d) < DEAD) d = 0;
-      targetVel = Math.sign(d) * Math.pow(Math.abs(d), 1.2) * MAX_SPEED;
+      targetVel =
+        Math.sign(d) *
+        Math.pow(Math.abs(d), 1.2) *
+        MAX_SPEED;
+
       if (!raf) {
         lastT = performance.now();
         raf = requestAnimationFrame(tick);
@@ -96,8 +116,13 @@ React.useEffect(() => {
         raf = 0;
         return;
       }
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      el.scrollLeft = clamp(el.scrollLeft + vel * dt, 0, maxScroll);
+      const maxScroll =
+        el.scrollWidth - el.clientWidth;
+      el.scrollLeft = clamp(
+        el.scrollLeft + vel * dt,
+        0,
+        maxScroll
+      );
       raf = requestAnimationFrame(tick);
     }
 
@@ -129,32 +154,28 @@ React.useEffect(() => {
       {/* FILTROS */}
       {isMobile ? (
         <>
-          {/* Toggle estilo navbar */}
-          <Box
-            sx={{
-              position: "fixed",
-              top: 16,
-              right: 16,
-              zIndex: (t) => t.zIndex.modal + 300,
-            }}
-          >
-            <Button
-              onClick={() => setOpenFilters((v) => !v)}
+          {/* Toggle de filtros — SOLO si el menú general está cerrado */}
+          {!isMenuOpen && (
+            <Box
               sx={{
-                all: "unset",
-                cursor: "pointer",
-                fontFamily: '"Courier Prime", monospace',
-                fontSize: 14,
-                letterSpacing: "0.06em",
-                color: "#1c1b1b",
+                position: "fixed",
+                top: 16,
+                right: 16,
+                zIndex: (t) => t.zIndex.modal + 300,
               }}
             >
-              {openFilters ? "Cerrar" : "Filtros"}
-            </Button>
-          </Box>
+              <ToggleMenuButton
+                open={openFilters}
+                onToggle={() =>
+                  setOpenFilters((v) => !v)
+                }
+                variant="filter"
+              />
+            </Box>
+          )}
 
-          {/* Overlay tipo navbar mobile */}
-          {openFilters && (
+          {/* Overlay filtros mobile */}
+          {openFilters && !isMenuOpen && (
             <Box
               sx={{
                 position: "fixed",
@@ -169,27 +190,36 @@ React.useEffect(() => {
                 gap: 3,
               }}
               onClick={(e) =>
-                e.target === e.currentTarget && setOpenFilters(false)
+                e.target === e.currentTarget &&
+                setOpenFilters(false)
               }
             >
               {filters.map((f) => {
                 const active =
                   f.value === activeFilter ||
-                  (activeFilter === "ALL" && f.value === "ALL");
+                  (activeFilter === "ALL" &&
+                    f.value === "ALL");
 
                 return (
                   <Box
                     key={f.value}
-                    onClick={() => setActiveFilter(f.value)}
+                    onClick={() =>
+                      setActiveFilter(f.value)
+                    }
                     sx={{
                       cursor: "pointer",
-                      fontFamily: '"Courier Prime", monospace',
+                      fontFamily:
+                        '"Courier Prime", monospace',
                       fontSize: 28,
                       fontWeight: active ? 700 : 400,
-                      color: active ? "#9fe897" : "#1c1b1b",
+                      color: active
+                        ? "#9fe897"
+                        : "#1c1b1b",
                     }}
                   >
-                    {active ? `(${f.label})` : f.label}
+                    {active
+                      ? `(${f.label})`
+                      : f.label}
                   </Box>
                 );
               })}
@@ -197,6 +227,7 @@ React.useEffect(() => {
           )}
         </>
       ) : (
+        /* Desktop: filtros visibles */
         <Filter
           filters={filters}
           activeFilter={activeFilter}
@@ -204,17 +235,16 @@ React.useEffect(() => {
         />
       )}
 
-
       {/* =============================
-          ÁREA DE CARDS (CENTRADA)
+          ÁREA DE CARDS
          ============================= */}
       <Box
         sx={{
           flex: "1 1 auto",
           display: "flex",
-          alignItems: "center",     // ✅ vertical
-          justifyContent: "center", // ✅ horizontal
-          overflow: "visible",      // 🔑 no ocultar
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "visible",
         }}
       >
         {/* SCROLLER */}
@@ -226,16 +256,15 @@ React.useEffect(() => {
             listStyle: "none",
             m: 0,
             p: 0,
-
             display: "flex",
             flexDirection: "row",
             alignItems: "center",
-
             overflowX: "auto",
             overflowY: "visible",
-
             scrollbarWidth: "none",
-            "&::-webkit-scrollbar": { display: "none" },
+            "&::-webkit-scrollbar": {
+              display: "none",
+            },
           }}
         >
           {filteredItems.map((p, idx) => (
@@ -247,8 +276,10 @@ React.useEffect(() => {
                 position: "relative",
                 flex: `0 0 ${CARD_W}px`,
                 width: CARD_W,
-
-                marginLeft: idx === 0 ? 0 : `-${shift}px`,
+                marginLeft:
+                  idx === 0
+                    ? 0
+                    : `-${shift}px`,
                 zIndex: getZIndex(idx),
               }}
             >

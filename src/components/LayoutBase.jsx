@@ -9,14 +9,13 @@ export default function LayoutBase({ menuItems }) {
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [filterOpen, setFilterOpen] = React.useState(false);
 
-  const handleToggleMenu = () => {
-    setMenuOpen((v) => !v);
-  };
+  const handleToggleMenu = () => setMenuOpen(v => !v);
+  const handleCloseMenu = () => setMenuOpen(false);
 
-  const handleCloseMenu = () => {
-    setMenuOpen(false);
-  };
+  const handleToggleFilter = () => setFilterOpen(v => !v);
+  const handleCloseFilter = () => setFilterOpen(false);
 
   return (
     <Box
@@ -66,7 +65,7 @@ export default function LayoutBase({ menuItems }) {
           width: "100%",
         }}
       >
-        <Outlet />
+        <Outlet context={{ isMenuOpen: menuOpen }}/>
       </Box>
     </Box>
   );
