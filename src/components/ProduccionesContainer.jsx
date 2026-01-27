@@ -17,6 +17,8 @@ export default function ProduccionesContainer({ items = [] }) {
   // 🔑 Estado del menú general (viene del Layout)
   const { isMenuOpen } = useOutletContext() ?? {};
 
+  const isStacked = !isMobile;
+
   // -----------------------------
   // FILTROS (estado mobile)
   // -----------------------------
@@ -76,6 +78,9 @@ export default function ProduccionesContainer({ items = [] }) {
   // SCROLL INERCIAL
   // -----------------------------
   React.useEffect(() => {
+
+    if (isMobile) return; 
+
     const el = scrollerRef.current;
     if (!el) return;
 
@@ -118,7 +123,7 @@ export default function ProduccionesContainer({ items = [] }) {
       }
       const maxScroll =
         el.scrollWidth - el.clientWidth;
-      el.scrollLeft = clamp(
+        el.scrollLeft = clamp(
         el.scrollLeft + vel * dt,
         0,
         maxScroll
@@ -135,7 +140,7 @@ export default function ProduccionesContainer({ items = [] }) {
       el.removeEventListener("mouseleave", onLeave);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [isMobile]);
 
   // -----------------------------
   // RENDER
@@ -148,7 +153,7 @@ export default function ProduccionesContainer({ items = [] }) {
         display: "flex",
         flexDirection: "column",
         bgcolor: "#F7F3E8",
-        overflow: "hidden",
+        overflow: isMobile ? "auto" : "hidden",
       }}
     >
       {/* FILTROS */}
@@ -242,25 +247,25 @@ export default function ProduccionesContainer({ items = [] }) {
         sx={{
           flex: "1 1 auto",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          alignItems: isMobile ? "stretch" : "center",
+          justifyContent: isMobile ? "flex-start" : "center",
           overflow: "visible",
         }}
       >
         {/* SCROLLER */}
         <Box
           component="ul"
-          ref={scrollerRef}
+          ref={isStacked ? scrollerRef : null}
           onMouseLeave={() => setHovered(null)}
           sx={{
             listStyle: "none",
             m: 0,
-            p: 0,
+            padding: isMobile ? 2 : 0,
             display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
-            overflowX: "auto",
-            overflowY: "visible",
+            flexDirection: isMobile ? "column" : "row",
+            alignItems: isMobile ? "stretch" : "center",
+            overflowX: isMobile ? "hidden" : "auto",
+            overflowY: isMobile ? "auto" : "visible",
             scrollbarWidth: "none",
             "&::-webkit-scrollbar": {
               display: "none",
@@ -274,13 +279,22 @@ export default function ProduccionesContainer({ items = [] }) {
               onMouseEnter={() => setHovered(idx)}
               sx={{
                 position: "relative",
-                flex: `0 0 ${CARD_W}px`,
-                width: CARD_W,
-                marginLeft:
-                  idx === 0
-                    ? 0
-                    : `-${shift}px`,
-                zIndex: getZIndex(idx),
+
+                flex: isMobile ? "1 1 auto" : `0 0 ${CARD_W}px`,
+                width: isMobile ? "100%" : CARD_W,
+
+                maxWidth: isMobile ? 420 : "none",
+                marginInline: isMobile ? "auto" : 0,
+
+                marginLeft: isMobile
+                  ? 0
+                  : idx === 0
+                  ? 0
+                  : `-${shift}px`,
+
+                marginBottom: isMobile ? 4 : 0,
+
+                zIndex: isMobile ? "auto" : getZIndex(idx),
               }}
             >
               <Box
@@ -288,7 +302,7 @@ export default function ProduccionesContainer({ items = [] }) {
                   willChange: "transform",
                   transition:
                     "transform 320ms cubic-bezier(.2,.9,.15,1)",
-                  transform: getTransform(idx),
+                  transform: isMobile ? "none" : getTransform(idx),
                 }}
               >
                 <CardBase {...p} />
