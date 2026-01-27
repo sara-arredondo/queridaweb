@@ -149,11 +149,13 @@ export default function ProduccionesContainer({ items = [] }) {
     <Box
       component="section"
       sx={{
-        height: "100dvh",
+        minHeight: "100svh",
         display: "flex",
         flexDirection: "column",
         bgcolor: "#F7F3E8",
-        overflow: isMobile ? "auto" : "hidden",
+        overflow: isMobile ? "visible" : "hidden",
+        paddingTop: "env(safe-area-inset-top)",
+        paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
       {/* FILTROS */}
@@ -260,12 +262,11 @@ export default function ProduccionesContainer({ items = [] }) {
           sx={{
             listStyle: "none",
             m: 0,
-            padding: isMobile ? 2 : 0,
+            paddingTop: isMobile ? 10 : 0,
             display: "flex",
             flexDirection: isMobile ? "column" : "row",
             alignItems: isMobile ? "stretch" : "center",
-            overflowX: isMobile ? "hidden" : "auto",
-            overflowY: isMobile ? "auto" : "visible",
+            overflow: isMobile ? "visible" : "auto",
             scrollbarWidth: "none",
             "&::-webkit-scrollbar": {
               display: "none",
@@ -299,7 +300,7 @@ export default function ProduccionesContainer({ items = [] }) {
             >
               <Box
                 sx={{
-                  willChange: "transform",
+                  willChange: isMobile ? "auto" : "transform",
                   transition:
                     "transform 320ms cubic-bezier(.2,.9,.15,1)",
                   transform: isMobile ? "none" : getTransform(idx),

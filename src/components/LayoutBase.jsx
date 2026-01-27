@@ -22,7 +22,7 @@ export default function LayoutBase({ menuItems }) {
       sx={{
         minHeight: "100vh",
         display: "flex",
-        flexDirection: "row",
+        flexDirection: isMobile ? "column" : "row",
         bgcolor: "#F7F3E8",
       }}
     >
@@ -31,8 +31,8 @@ export default function LayoutBase({ menuItems }) {
       {/* NAVBAR */}
       <Box
         sx={{
-          width: isMobile ? "auto" : `${NAV_WIDTH}px`,
-          flex: "0 0 auto",
+          width: isMobile ? 0 : `${NAV_WIDTH}px`,
+          flex: isMobile ? "0 0 0" : "0 0 auto",
 
           position: isMobile ? "fixed" : "sticky",
           top: 0,
