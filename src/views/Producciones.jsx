@@ -49,7 +49,7 @@ const PRODUCCIONES = [
     tipo: "Serie Ficción",
     etiquetas: ["Guion", "Edición"],
   },
-   {
+  {
     id: "prd-006",
     name: "Brujas",
     img_portada: "https://i.pinimg.com/1200x/2d/f3/af/2df3af363af6afbbb21f4d8787b7cfa8.jpg",
@@ -73,7 +73,7 @@ const PRODUCCIONES = [
     tipo: "Serie Ficción",
     etiquetas: ["Guion", "Edición"],
   },
-   {
+  {
     id: "prd-009",
     name: "Brujas",
     img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
@@ -81,7 +81,7 @@ const PRODUCCIONES = [
     tipo: "Serie Ficción",
     etiquetas: ["Guion", "Edición"],
   },
-   {
+  {
     id: "prd-010",
     name: "Brujas",
     img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
@@ -89,6 +89,39 @@ const PRODUCCIONES = [
     tipo: "Serie Ficción",
     etiquetas: ["Guion", "Edición"],
   },
+  {
+    id: "prd-009",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+  {
+    id: "prd-010",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+    {
+    id: "prd-009",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+  {
+    id: "prd-010",
+    name: "Brujas",
+    img_portada: "https://i.pinimg.com/1200x/29/f3/21/29f3211b5b5a3de92aeb89d74e589bd8.jpg",
+    year: 2021,
+    tipo: "Serie Ficción",
+    etiquetas: ["Guion", "Edición"],
+  },
+  
 ];
 
 export default function Producciones() {
