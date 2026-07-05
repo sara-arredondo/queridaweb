@@ -14,6 +14,8 @@ import PrivateRoute from "./PrivateRoute";
 import { publicMenu, cmsMenu } from "../config/NavMenus"
 import CmsShell from "../components/CsmShell";
 
+import SeedProjects from "../views/SeedProjects";
+
 
 export default function Router() {
   return (
@@ -44,6 +46,9 @@ export default function Router() {
 
           <Route path="nosotros" element={<Nosotros />} />
           <Route path="notes" element={<Notes />} />
+
+          <Route path="/dev/seed-projects" element={<SeedProjects />}
+/>
         </Route>
       </Routes>
     </BrowserRouter>

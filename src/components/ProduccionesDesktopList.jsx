@@ -10,6 +10,7 @@ const OVERLAP_PX = CARD_W * OVERLAP;
 export default function ProduccionesDesktopList({ items = [] }) {
   const viewportRef = React.useRef(null);
   const scrollerRef = React.useRef(null);
+  const [isScrolling, setIsScrolling] = React.useState(false);
   const [hovered, setHovered] = React.useState(null);
 
   const { getZIndex, getTransform } = useStackedCardsMotion({
@@ -20,76 +21,76 @@ export default function ProduccionesDesktopList({ items = [] }) {
   });
 
   React.useEffect(() => {
-  const viewport = viewportRef.current;
-  const el = scrollerRef.current;
+    const viewport = viewportRef.current;
+    const el = scrollerRef.current;
 
-  if (!viewport || !el) return;
+    if (!viewport || !el) return;
 
-  let raf = 0;
-  let lastT = 0;
-  let vel = 0;
-  let targetVel = 0;
+    let raf = 0;
+    let lastT = 0;
+    let vel = 0;
+    let targetVel = 0;
 
-  const MAX_SPEED = 1600;
-  const EASE = 0.15;
-  const DEAD = 0.08;
+    const MAX_SPEED = 1600;
+    const EASE = 0.15;
+    const DEAD = 0.08;
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  const onMove = (e) => {
-    const rect = viewport.getBoundingClientRect();
-    const n = (e.clientX - rect.left) / rect.width;
-    let d = (n - 0.5) * 2;
+    const onMove = (e) => {
+        const rect = viewport.getBoundingClientRect();
+        const n = (e.clientX - rect.left) / rect.width;
+        let d = (n - 0.5) * 2;
 
-    if (Math.abs(d) < DEAD) d = 0;
+        if (Math.abs(d) < DEAD) d = 0;
 
-    targetVel =
-      Math.sign(d) *
-      Math.pow(Math.abs(d), 1.2) *
-      MAX_SPEED;
+        targetVel =
+        Math.sign(d) *
+        Math.pow(Math.abs(d), 1.2) *
+        MAX_SPEED;
 
-    if (!raf) {
-      lastT = performance.now();
-      raf = requestAnimationFrame(tick);
+        if (!raf) {
+        lastT = performance.now();
+        raf = requestAnimationFrame(tick);
+        }
+    };
+
+    const onLeave = () => {
+        targetVel = 0;
+    };
+
+    function tick(t) {
+        const dt = (t - lastT) / 1000 || 0;
+        lastT = t;
+
+        vel += (targetVel - vel) * EASE;
+
+        if (Math.abs(vel) < 1 && targetVel === 0) {
+        raf = 0;
+        return;
+        }
+
+        const maxScroll = el.scrollWidth - el.clientWidth;
+
+        el.scrollLeft = clamp(
+        el.scrollLeft + vel * dt,
+        0,
+        maxScroll
+        );
+
+        raf = requestAnimationFrame(tick);
     }
-  };
 
-  const onLeave = () => {
-    targetVel = 0;
-  };
+    viewport.addEventListener("mousemove", onMove);
+    viewport.addEventListener("mouseleave", onLeave);
+    viewport.style.cursor = "ew-resize";
 
-  function tick(t) {
-    const dt = (t - lastT) / 1000 || 0;
-    lastT = t;
-
-    vel += (targetVel - vel) * EASE;
-
-    if (Math.abs(vel) < 1 && targetVel === 0) {
-      raf = 0;
-      return;
-    }
-
-    const maxScroll = el.scrollWidth - el.clientWidth;
-
-    el.scrollLeft = clamp(
-      el.scrollLeft + vel * dt,
-      0,
-      maxScroll
-    );
-
-    raf = requestAnimationFrame(tick);
-  }
-
-  viewport.addEventListener("mousemove", onMove);
-  viewport.addEventListener("mouseleave", onLeave);
-  viewport.style.cursor = "ew-resize";
-
-  return () => {
-    viewport.removeEventListener("mousemove", onMove);
-    viewport.removeEventListener("mouseleave", onLeave);
-    if (raf) cancelAnimationFrame(raf);
-  };
-}, []);
+    return () => {
+        viewport.removeEventListener("mousemove", onMove);
+        viewport.removeEventListener("mouseleave", onLeave);
+        if (raf) cancelAnimationFrame(raf);
+    };
+    }, []);
 
   return (
     // 1️⃣ CENTRADOR GLOBAL
