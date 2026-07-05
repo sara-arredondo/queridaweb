@@ -6,6 +6,7 @@ import Home from "../views/Home";
 import Servicios from "../views/Servicios";
 import Manifiesto from  "../views/Manifiesto";
 import Producciones from  "../views/Producciones";
+import DetailProject from "../components/DetailProject";
 import Nosotros from  "../views/Nosotros";
 import Notes from  "../views/Notes";
 import Login from "../views/Login";
@@ -40,15 +41,15 @@ export default function Router() {
           <Route path="manifiesto" element={<Manifiesto />} />
           <Route path="servicios" element={<Servicios />} />
 
-          <Route path="proyectos" element={<Producciones />}>
-            <Route path=":tipo" element={<Producciones />} />
+          <Route path="proyectos">
+            <Route index element={<Producciones />} />
+            <Route path=":slug" element={<DetailProject />} />
           </Route>
 
           <Route path="nosotros" element={<Nosotros />} />
           <Route path="notes" element={<Notes />} />
 
-          <Route path="/dev/seed-projects" element={<SeedProjects />}
-/>
+   
         </Route>
       </Routes>
     </BrowserRouter>

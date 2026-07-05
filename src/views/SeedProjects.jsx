@@ -1,12 +1,15 @@
 import { useEffect } from "react";
-import { seedProjects } from "../seed/seedProjects"
 
-const SeedProjects = () => {
-  useEffect(() => {
-    seedProjects();
-  }, []);
+import { seedProjects } from "../seed/seedProjects";
 
-  return <h1>Seeding projects...</h1>;
-};
+export default function SeedProjects() {
+  //useEffect(() => {
+    //const runSeed = async () => {
+      //await seedProjects();
+    //};
 
-export default SeedProjects;
+    //runSeed();
+  //}, []);
+
+  return <h1>Sembrando proyectos...</h1>;
+}

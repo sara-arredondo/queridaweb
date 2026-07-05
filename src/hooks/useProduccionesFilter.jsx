@@ -4,6 +4,12 @@ import { useNavigate, useParams } from "react-router-dom";
 const normalize = (str) =>
   str.toLowerCase().replace(/\s+/g, "-");
 
+const STATUS_ORDER = [
+  "Desarrollo",
+  "Producción",
+  "Distribución",
+];
+
 export function useProduccionesFilter(items = []) {
   const { tipo } = useParams();
   const navigate = useNavigate();
@@ -11,17 +17,20 @@ export function useProduccionesFilter(items = []) {
   const activeFilter = tipo ?? "ALL";
 
   const filters = useMemo(() => {
-    const tipos = Array.from(
-      new Set(items.map((item) => item.tipo).filter(Boolean))
-    );
-
     return [
-      { label: "Todos", value: "ALL" },
-      ...tipos.map((t) => ({
-        label: t,
-        value: normalize(t),
-        original: t,
-      })),
+      {
+        label: "Todos",
+        value: "ALL",
+      },
+      ...STATUS_ORDER
+        .filter((status) =>
+          items.some((item) => item.status === status)
+        )
+        .map((status) => ({
+          label: status,
+          value: normalize(status),
+          original: status,
+        })),
     ];
   }, [items]);
 
@@ -29,7 +38,8 @@ export function useProduccionesFilter(items = []) {
     if (activeFilter === "ALL") return items;
 
     return items.filter(
-      (item) => normalize(item.tipo) === activeFilter
+      (item) =>
+        normalize(item.status ?? "") === activeFilter
     );
   }, [items, activeFilter]);
 

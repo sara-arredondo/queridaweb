@@ -13,7 +13,12 @@ export const dataProjects = [
         title: "La Cábala del Pez",
 
         type: "Largometraje",
-        status: "desarrollo",
+        status: "Desarrollo",
+        genre: "Ficción",
+        country: "Colombia",
+
+        releaseYear: null,
+        duration: null,
 
         trailer: null,
 
@@ -96,9 +101,13 @@ export const dataProjects = [
 
         title: "Matando a mi madre",
 
-        type: "Largometraje",
-        status: "desarrollo",
+        type: "Cortometraje",
+        status: "Desarrollo",
+        genre: "Ficción",
+        country: "Colombia",
 
+        releaseYear: null,
+        duration: null,
         trailer: null,
 
         logline:
@@ -146,8 +155,12 @@ export const dataProjects = [
         title: "¿Cómo se hace una bruja?",
 
         type: "Serie",
-        status: "desarrollo",
+        status: "Desarrollo",
+        genre: "Ficción",
+        country: "Canadá, Colombia, Venezuela",
 
+        releaseYear: null,
+        duration: null,
         trailer: null,
 
         logline: null,
@@ -185,7 +198,12 @@ export const dataProjects = [
         title: "La Herencia",
 
         type: "Cortometraje",
-        status: "distribucion",
+        status: "Distribucion",
+        genre: "Ficción",
+        country: "Colombia",
+
+        releaseYear: 2020,
+        duration: "15 min",
 
         trailer: "https://www.youtube.com/watch?v=5YnbqglXKvM",
 
@@ -239,7 +257,12 @@ export const dataProjects = [
         title: "Los Enemigos",
 
         type: "Cortometraje",
-        status: "distribucion",
+        status: "Distribucion",
+        genre: "Ficción",
+        country: "Colombia",
+
+        releaseYear: 2022,
+        duration: "10 min",
 
         trailer: "https://www.youtube.com/watch?v=Qi19OCepcQU",
 
@@ -298,13 +321,18 @@ export const dataProjects = [
         title: "Más Allá",
 
         type: "Cortometraje",
-        status: "distribucion",
+        status: "Distribucion",
+        genre: "Ficción",
+        country: "Colombia",
 
-        trailer: null,
+        releaseYear: 2025,
+        duration: "15 min 18 s",
 
-        logline: null,
+        trailer: "https://vimeo.com/1070076593?fl=pl&fe=cm",
 
-        synopsis: null,
+        logline: "Zuli, una niña obligada a guiar migrantes por el peligroso Tapón del Darién, descubre un portal hacia un mundo mágico que la llevará a recuperar la inocencia que la violencia le arrebató.",
+
+        synopsis: "MÁS ALLÁ es una historia sobre el paso de la infancia a la madurez que sigue a una joven niña que guía a migrantes a través de un tramo del Tapón del Darién, una selva virgen entre Colombia y Panamá que se ha convertido en una ruta para la migración humana. Obligada a abandonar su niñez para sobrevivir en este lugar tan peligroso, Zuli trabaja para un coyote que la explota con falsas promesas. Pero cuando descubre un portal que la transporta a un mundo mágico, Zuli se ve impulsada a reconectar con su inocencia y su imaginación, aprendiendo finalmente a volver a ser una niña.",
 
         team: {
             screenplay: [

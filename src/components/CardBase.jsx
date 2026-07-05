@@ -1,20 +1,19 @@
 import * as React from "react";
 import { Box } from "@mui/material";
 
+import { getProjectPoster } from "../services/imageServices";
+
 /* ========= PATH del contenedor (card + pestaña) ========= */
 const CARD_D =
-  "M581.73,472.62l-68.19-43.61V.5H.5v759.99c0,10.19,8.26,18.45,18.45,18.45h557.41c11.36,0,20.57-9.21,20.57-20.57v-257.99c0-11.24-5.73-21.71-15.2-27.77h0Z";
-
+  "M513.04,256.12V0H0v759.99c0,10.19,8.26,18.45,18.45,18.45h557.41c11.36,0,20.57-9.21,20.57-20.57v-430.38c0-11.24-5.73-21.71-15.2-27.77l-68.19-43.6Z";
 /* ViewBox original del SVG */
 const VB_W = 600;
 const VB_H = 800;
 
 /* === Centro de la pestaña === */
-const TAB_SEAM_X = 513.54;
-const TAB_RIGHT_INNER = VB_W - 22;
-const TAB_CX = (TAB_SEAM_X + TAB_RIGHT_INNER) / 2;
-const TAB_CY = 620;
-const TAB_FS = 24;
+const TAB_TEXT_X = 545;
+const TAB_TEXT_Y = 730;
+const TAB_FS = 18;
 
 /* ========= STYLES ========= */
 const styles = {
@@ -114,19 +113,37 @@ const styles = {
   },
 };
 
-export default function CardBase({
-  name,
-  img_portada,
-  year,
-  tipo,
-  categoria: categoriaProp,
-  etiquetas = [],
-  alt = "",
-}) {
+export default function CardBase({project, onClick}) {
+
+  const {
+    title,
+    slug,
+    releaseYear,
+    duration,
+    type,
+    genre,
+    country,
+    status,
+    id,
+  } = project;
+
+  console.log(project)
+
+ const metadata = [
+    type,
+    genre,
+    releaseYear,
+  ]
+    .filter(Boolean)
+    .join(" / ");
+
+  const poster = getProjectPoster(slug);
+
   const uid = React.useId();
   const [broken, setBroken] = React.useState(false);
 
-  const categoria = categoriaProp ?? tipo ?? "";
+  const projectNumber = String(id).padStart(2, "0");
+
 
   return (
     <Box sx={styles.root}>
@@ -199,18 +216,18 @@ export default function CardBase({
                   <div style={styles.imageFallback}>Sin imagen</div>
                 ) : (
                   <img
-                    src={img_portada}
-                    alt={alt || name}
-                    onError={() => setBroken(true)}
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                    }}
+                      src={poster}
+                      alt={title}
+                      onError={() => setBroken(true)}
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block",
+                      }}
                   />
                 )}
               </div>
@@ -219,18 +236,12 @@ export default function CardBase({
               <div style={{ fontSize: 16, lineHeight: 1.42 }}>
                 <div style={styles.metaRow}>
                   <div style={styles.etiquetas}>
-                    {etiquetas.length
-                      ? etiquetas
-                          .map((t) => `(${String(t).toLowerCase()})`)
-                          .join(" ")
-                      : "\u00A0"}
+                    {metadata}
                   </div>
-                  <div style={styles.year}>{year}</div>
                 </div>
 
                 <div style={styles.separator}>—</div>
-                <div style={styles.title}>{name}</div>
-                <div style={styles.category}>{categoria}</div>
+                <div style={styles.title}>{title}</div>
               </div>
             </div>
           </div>
@@ -239,14 +250,14 @@ export default function CardBase({
         {/* Texto de pestaña */}
         <g clipPath={`url(#${uid}-clip)`}>
           <text
-            x={TAB_CX}
-            y={TAB_CY}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            transform={`rotate(90 ${TAB_CX} ${TAB_CY})`}
+           x={TAB_TEXT_X}
+            y={TAB_TEXT_Y}
+            textAnchor="start"
+            dominantBaseline="hanging"
+            transform={`rotate(-90 ${TAB_TEXT_X} ${TAB_TEXT_Y})`}
             style={styles.tabText}
           >
-            {name}
+            {`${projectNumber}  |  ${title}`}
           </text>
         </g>
       </svg>

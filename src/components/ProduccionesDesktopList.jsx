@@ -97,6 +97,7 @@ export default function ProduccionesDesktopList({ items = [] }) {
     <Box
       sx={{
         flex: "1 1 auto",
+        minHeight: 0,
         display: "flex",
         alignItems: "center",      // vertical
         justifyContent: "center",  // horizontal
@@ -157,7 +158,7 @@ export default function ProduccionesDesktopList({ items = [] }) {
                   transform: getTransform(idx),
                 }}
               >
-                <CardBase {...item} />
+                <CardBase project={item} />
               </Box>
             </Box>
           ))}

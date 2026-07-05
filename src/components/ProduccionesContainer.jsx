@@ -3,12 +3,20 @@ import { Box, useTheme, useMediaQuery } from "@mui/material";
 import { useOutletContext } from "react-router-dom";
 
 import { useProduccionesFilter } from "../hooks/useProduccionesFilter";
+import { useProjects } from "../hooks/useProjects";
 
 import ProduccionesFilters from "./ProduccionesFilters";
 import ProduccionesMobileList from "./ProduccionesMobileList";
 import ProduccionesDesktopList from "./ProduccionesDesktopList";
 
-export default function ProduccionesContainer({ items = [] }) {
+export default function ProduccionesContainer() {
+
+  const {
+    projects,
+    loading,
+    error,
+  } = useProjects();
+
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -33,12 +41,18 @@ export default function ProduccionesContainer({ items = [] }) {
     activeFilter,
     setActiveFilter,
     filteredItems,
-  } = useProduccionesFilter(items);
+  } = useProduccionesFilter(projects);
+
+  console.log("Projects:", projects);
+  console.log("Filtered:", filteredItems);
+  console.log("Loading:", loading);
+  console.log("Error:", error);
 
   return (
     <Box
       component="section"
       sx={{
+        minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
         bgcolor: "#F7F3E8",
