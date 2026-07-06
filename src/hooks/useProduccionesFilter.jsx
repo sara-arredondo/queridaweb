@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
 
 const normalize = (str) =>
   str.toLowerCase().replace(/\s+/g, "-");
@@ -11,10 +10,7 @@ const STATUS_ORDER = [
 ];
 
 export function useProduccionesFilter(items = []) {
-  const { tipo } = useParams();
-  const navigate = useNavigate();
-
-  const activeFilter = tipo ?? "ALL";
+  const [activeFilter, setActiveFilter] = useState("ALL");
 
   const filters = useMemo(() => {
     return [
@@ -29,7 +25,6 @@ export function useProduccionesFilter(items = []) {
         .map((status) => ({
           label: status,
           value: normalize(status),
-          original: status,
         })),
     ];
   }, [items]);
@@ -42,14 +37,6 @@ export function useProduccionesFilter(items = []) {
         normalize(item.status ?? "") === activeFilter
     );
   }, [items, activeFilter]);
-
-  const setActiveFilter = (value) => {
-    if (value === "ALL") {
-      navigate("/proyectos");
-    } else {
-      navigate(`/proyectos/${value}`);
-    }
-  };
 
   return {
     filters,

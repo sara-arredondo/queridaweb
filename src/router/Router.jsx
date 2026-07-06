@@ -9,6 +9,8 @@ import Producciones from  "../views/Producciones";
 import DetailProject from "../views/DetailProject";
 import Nosotros from  "../views/Nosotros";
 import Notes from  "../views/Notes";
+import UnderConstruction from "../views/UnderConstruction";
+
 import Login from "../views/Login";
 import Cms from "../views/Cms"
 import PrivateRoute from "./PrivateRoute";
@@ -39,15 +41,15 @@ export default function Router() {
         <Route path="/" element={<LayoutBase menuItems={publicMenu} />}>
           <Route index element={<Home />} />
           <Route path="manifiesto" element={<Manifiesto />} />
-          <Route path="servicios" element={<Servicios />} />
+          <Route path="servicios" element={<UnderConstruction />} />
 
           <Route path="proyectos">
             <Route index element={<Producciones />} />
             <Route path=":slug" element={<DetailProject />} />
           </Route>
 
-          <Route path="nosotros" element={<Nosotros />} />
-          <Route path="notes" element={<Notes />} />
+          <Route path="nosotros" element={<UnderConstruction />} />
+          <Route path="notes" element={<UnderConstruction />} />
 
    
         </Route>
