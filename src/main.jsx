@@ -1,14 +1,22 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
-import { theme } from './styles/theme.js'
-import { ThemeProvider, CssBaseline } from '@mui/material'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-createRoot(document.getElementById('root')).render(
+import { CssBaseline, ThemeProvider } from "@mui/material";
+
+import App from "./App";
+import { theme } from "./styles/theme";
+
+import { ProjectsProvider } from "./context/ProjectsContext";
+
+createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <App />
+
+      <ProjectsProvider>
+        <App />
+      </ProjectsProvider>
+
     </ThemeProvider>
-  </StrictMode>,
-)
+  </StrictMode>
+);

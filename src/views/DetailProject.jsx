@@ -2,7 +2,7 @@ import React from "react";
 import { Box, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 
-import useProject from "../hooks/useProject";
+import { useProjects } from "../context/ProjectsContext";
 
 import ProjectHero from "../components/projects/ProjectHero";
 import ProjectMetadata from "../components/projects/ProjectMetadata";
@@ -12,25 +12,25 @@ import ProjectAwards from "../components/projects/ProjectAwards";
 import ProjectPoster from "../components/projects/ProjectPoster";
 import ProjectGallery from "../components/projects/ProjectGallery";
 
+import Loader from "../components/Loader";
+
 export default function ProjectDetail() {
+
   const { slug } = useParams();
 
-  const { project, loading, error } = useProject(slug);
+  const {
+    projects,
+    loading,
+    error,
+  } = useProjects();
+
+  const project = projects.find(
+    (project) => project.slug === slug
+  );
 
   if (loading) {
-    return (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
+  return <Loader />;
+}
 
   if (error) return <Box>Error al cargar el proyecto.</Box>;
 
