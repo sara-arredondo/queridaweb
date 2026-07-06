@@ -146,7 +146,12 @@ export default function CardBase({project, onClick}) {
 
 
   return (
-    <Box sx={styles.root}>
+    <Box 
+    onClick={onClick}
+     sx={{
+    ...styles.root,
+    cursor: "pointer",
+    }}>
       <svg
         viewBox={`0 0 ${VB_W} ${VB_H}`}
         preserveAspectRatio="xMidYMid meet"

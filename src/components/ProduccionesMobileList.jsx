@@ -1,12 +1,18 @@
 import { Box } from "@mui/material";
 import CardBase from "./CardBase";
 
+import { useNavigate } from "react-router-dom";
+
 export default function ProduccionesMobileList({
   items = [],
   filters = [],
   activeFilter,
   onChangeFilter,
 }) {
+
+  const navigate = useNavigate();
+
+
   return (
     <Box
       sx={{
@@ -82,7 +88,10 @@ export default function ProduccionesMobileList({
               marginInline: "auto",
             }}
           >
-            <CardBase {...item} />
+            <CardBase
+              project={item}
+              onClick={() => navigate(`/proyectos/${item.slug}`)}
+            />
           </Box>
         ))}
       </Box>

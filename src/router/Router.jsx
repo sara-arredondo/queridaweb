@@ -6,7 +6,7 @@ import Home from "../views/Home";
 import Servicios from "../views/Servicios";
 import Manifiesto from  "../views/Manifiesto";
 import Producciones from  "../views/Producciones";
-import DetailProject from "../components/DetailProject";
+import DetailProject from "../views/DetailProject";
 import Nosotros from  "../views/Nosotros";
 import Notes from  "../views/Notes";
 import Login from "../views/Login";

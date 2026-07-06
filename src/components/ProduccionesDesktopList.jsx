@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Box } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import CardBase from "./CardBase";
 import { useStackedCardsMotion } from "../hooks/useStackedCardsMotion";
 
@@ -8,6 +9,8 @@ const OVERLAP = 0.8;
 const OVERLAP_PX = CARD_W * OVERLAP;
 
 export default function ProduccionesDesktopList({ items = [] }) {
+
+  const navigate = useNavigate();
   const viewportRef = React.useRef(null);
   const scrollerRef = React.useRef(null);
   const [isScrolling, setIsScrolling] = React.useState(false);
@@ -158,7 +161,11 @@ export default function ProduccionesDesktopList({ items = [] }) {
                   transform: getTransform(idx),
                 }}
               >
-                <CardBase project={item} />
+                <CardBase
+                  project={item}
+                  onClick={() => navigate(`/proyectos/${item.slug}`)
+                  }
+                />
               </Box>
             </Box>
           ))}
