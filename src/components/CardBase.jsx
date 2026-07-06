@@ -127,8 +127,6 @@ export default function CardBase({project, onClick}) {
     id,
   } = project;
 
-  console.log(project)
-
  const metadata = [
     type,
     genre,

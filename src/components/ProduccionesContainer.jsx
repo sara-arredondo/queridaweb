@@ -3,11 +3,13 @@ import { Box, useTheme, useMediaQuery } from "@mui/material";
 import { useOutletContext } from "react-router-dom";
 
 import { useProduccionesFilter } from "../hooks/useProduccionesFilter";
-import { useProjects } from "../hooks/useProjects";
+import { useProjects } from "../context/ProjectsContext";
 
 import ProduccionesFilters from "./ProduccionesFilters";
 import ProduccionesMobileList from "./ProduccionesMobileList";
 import ProduccionesDesktopList from "./ProduccionesDesktopList";
+
+import Loader from "./Loader";
 
 export default function ProduccionesContainer() {
 
@@ -43,10 +45,9 @@ export default function ProduccionesContainer() {
     filteredItems,
   } = useProduccionesFilter(projects);
 
-  console.log("Projects:", projects);
-  console.log("Filtered:", filteredItems);
-  console.log("Loading:", loading);
-  console.log("Error:", error);
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <Box
