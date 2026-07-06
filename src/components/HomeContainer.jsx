@@ -1,5 +1,6 @@
 import { Box, useMediaQuery, useTheme } from "@mui/material";
 import HeroTypewriterController from "./HeroTypewriterController";
+import HeroTypewriterControllerMobile from "./HeroTypewriterControllerMobile";
 import Hero from "./Hero";
 
 
@@ -25,18 +26,7 @@ export default function HomeContainer() {
       }}
     >
       {isMobile ? (
-        <Hero
-          scene="Int. Oficina – Día"
-          titleFull="Es querida"
-          titleTyped="Es querida"
-          linesTyped={[
-            "la casi amada",
-            "y la que es amada",
-            "intensamente",
-          ]}
-          cursorAt={null}
-          indentPx={0}
-        />
+        <HeroTypewriterControllerMobile />
       ) : (
         <HeroTypewriterController />
       )}
