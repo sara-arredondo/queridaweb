@@ -11,6 +11,8 @@ export default function FloatingRepelText({
   fontSize = "clamp(32px, 7vw, 84px)",
   weight = 400,
   letterGap = 10,
+  // Multiplicador de alto de línea cuando `text` trae saltos de línea ("\n")
+  lineHeightFactor = 1.15,
 
   // Dinámica base
   spring = 22,
@@ -45,9 +47,14 @@ export default function FloatingRepelText({
   className = "",
 }) {
   const containerRef = useRef(null);
+  // `text` puede traer "\n" para partir la frase en varias líneas (p.ej. mobile)
+  const lines = useMemo(() => text.split("\n"), [text]);
   const letters = useMemo(
-    () => text.split("").map((ch) => ({ ch, ref: React.createRef() })),
-    [text]
+    () =>
+      lines.flatMap((line) =>
+        line.split("").map((ch) => ({ ch, ref: React.createRef() }))
+      ),
+    [lines]
   );
 
   // Estados físicos
@@ -88,23 +95,37 @@ export default function FloatingRepelText({
     const apply = () => {
       const W = el.clientWidth, H = el.clientHeight;
       const widths = letters.map((l) => l.ref.current?.offsetWidth || 0);
-      const total = widths.reduce((a, b) => a + b, 0) + letterGap * (widths.length - 1);
-      const startX = (W - total) / 2;
-      const Y = H / 2;
+      const heights = letters.map((l) => l.ref.current?.offsetHeight || 0);
+      const lineH = Math.max(1, ...heights, 0) * lineHeightFactor;
+
+      const lineCount = lines.length;
+      const blockH = lineH * (lineCount - 1);
+      const firstY = H / 2 - blockH / 2;
 
       anchorsRef.current = [];
       posRef.current = [];
       velRef.current = [];
 
-      let x = startX;
-      letters.forEach((_, i) => {
-        const w = widths[i] || 0;
-        const ax = x + w / 2;
-        const ay = Y;
-        anchorsRef.current.push({ x: ax, y: ay });
-        posRef.current.push({ x: ax + (hash(i) - 0.5) * 10, y: ay + (hash(i + 7) - 0.5) * 10 });
-        velRef.current.push({ x: 0, y: 0 });
-        x += w + letterGap;
+      let cursor = 0;
+      lines.forEach((line, li) => {
+        const len = line.length;
+        const lineWidths = widths.slice(cursor, cursor + len);
+        const total =
+          lineWidths.reduce((a, b) => a + b, 0) +
+          letterGap * Math.max(0, lineWidths.length - 1);
+        const ay = firstY + li * lineH;
+        let x = (W - total) / 2;
+
+        for (let k = 0; k < len; k++) {
+          const i = cursor + k;
+          const w = widths[i] || 0;
+          const ax = x + w / 2;
+          anchorsRef.current.push({ x: ax, y: ay });
+          posRef.current.push({ x: ax + (hash(i) - 0.5) * 10, y: ay + (hash(i + 7) - 0.5) * 10 });
+          velRef.current.push({ x: 0, y: 0 });
+          x += w + letterGap;
+        }
+        cursor += len;
       });
 
       letters.forEach((l, i) => {
@@ -274,6 +295,7 @@ export default function FloatingRepelText({
     fontSize,
     weight,
     letterGap,
+    lineHeightFactor,
     spring,
     damping,
     floatAmp,

@@ -152,44 +152,54 @@ export default function Manifiesto() {
   };
 
   
+  // Props compartidos de la animación flotante (desktop y mobile)
+  const repelProps = {
+    letterGap: 0,
+
+    // Más smooth
+    spring: 18,         // ↓ un poco el resorte
+    damping: 9.5,       // ↑ amortiguación = movimiento sedoso
+    floatAmp: 10,       // ↓ flotación base
+    floatSpeed: 0.45,   // ↓ velocidad de flotación
+
+    // Repulsión más controlada
+    radius: 240,
+    strength: 22000,    // ↓ menos “patada”
+    maxAccel: 9000,      // ↓ acel. máxima
+    maxVel: 800,        // ↓ velocidad máxima
+
+    // Auto-orden
+    settleDelay: 1.0,
+    settleBoost: 2.3,
+    settleDampBoost: 2.1,
+    activityFade: 4.0,
+
+    // Modo caos (cuando mueves rápido): menos velocidad y menos “explosión”
+    chaosSpeed: 900,
+    chaosStrengthBoost: 1.4,
+    chaosAccelBoost: 2,
+    chaosVelBoost: 0.6,
+    chaosSpringScale: 0.65,
+    chaosDampingDrop: 1.6,
+  };
+
   return (
     <ManifiestoContainer
       controller={controller}
       themeColors={themeColors}
-      poems={{ p1: POEM_P1, p2: POEM_P2, p4: POEM_P4, p5:texto_manifiesto_mobile  }}
+      poems={{
+        p1: POEM_P1,
+        p2: POEM_P2,
+        p4: POEM_P4,
+        // Mobile: sin sangría (se quita la indentación de cada línea para
+        // evitar que el wrap automático rompa la alineación en pantallas chicas)
+        p5: texto_manifiesto_mobile.replace(/^[ \t]+/gm, ""),
+      }}
       assets={ASSETS}
       sizes={{ splitWidth: 600, gutterX: { xs: 2, md: 6 } }}
-      page3Node={
-        <FloatingRepelText
-          text="Queridas las historias"
-          letterGap={0}
-
-          // Más smooth
-          spring={18}         // ↓ un poco el resorte
-          damping={9.5}       // ↑ amortiguación = movimiento sedoso
-          floatAmp={10}       // ↓ flotación base
-          floatSpeed={0.45}   // ↓ velocidad de flotación
-
-          // Repulsión más controlada
-          radius={240}
-          strength={22000}    // ↓ menos “patada”
-          maxAccel={9000}     // ↓ acel. máxima
-          maxVel={800}        // ↓ velocidad máxima
-
-          // Auto-orden
-          settleDelay={1.0}
-          settleBoost={2.3}
-          settleDampBoost={2.1}
-          activityFade={4.0}
-
-          // Modo caos (cuando mueves rápido): menos velocidad y menos “explosión”
-          chaosSpeed={900}
-          chaosStrengthBoost={1.4}
-          chaosAccelBoost={2}
-          chaosVelBoost={0.6}
-          chaosSpringScale={0.65}
-          chaosDampingDrop={1.6}
-        />
+      page3Node={<FloatingRepelText text="Queridas las historias" {...repelProps} />}
+      page3NodeMobile={
+        <FloatingRepelText text={"Queridas\nlas historias"} {...repelProps} />
       }
     />
   )

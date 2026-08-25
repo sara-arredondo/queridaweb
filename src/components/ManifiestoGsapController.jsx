@@ -19,6 +19,8 @@ export function useManifiestoGsap({
   // NUEVO: paging por rueda
   wheelPaging = true,      // si true: cada rueda = 1 página
   wheelCooldownMs = 320,   // evita múltiples saltos por un mismo gesto
+  wheelMaxLockMs = 700,    // tope: el lock se suelta sí o sí después de esto,
+                           // aunque la inercia del trackpad siga mandando eventos
 } = {}) {
   const scrollerRef = React.useRef(null);
   const [index, setIndex] = React.useState(0);
@@ -29,7 +31,9 @@ export function useManifiestoGsap({
 
     let v = 0;          // velocidad px/frame (modo libre)
     let raf = 0;        // id de rAF
-    let pagingLock = false; // lock para no encadenar múltiples ruedas
+    let pagingLock = false;        // lock para no encadenar múltiples ruedas
+    let pagingReleaseTimer = null; // timer que libera el lock cuando el gesto termina
+    let pagingLockStartedAt = 0;   // marca de tiempo del disparo, para el tope máximo
     let tween;          // tween activo (gsap)
 
     const clampIndex = (i) => Math.max(0, Math.min(pageCount - 1, i));
@@ -87,27 +91,45 @@ export function useManifiestoGsap({
 
         // --- MODO PAGING POR RUEDA ---
         if (wheelPaging && ev && ev.type === "wheel") {
-          if (pagingLock) return;
+          // Un gesto de trackpad dispara MUCHOS eventos "wheel" seguidos
+          // (incluida la inercia al soltar los dedos), a diferencia de un
+          // click discreto de rueda de mouse. Por eso el lock no se libera
+          // con un timeout fijo desde el primer evento: cada evento de la
+          // MISMA ráfaga reinicia el timer (debounce), y solo se libera
+          // cuando el gesto realmente termina (silencio de wheelCooldownMs).
+          //
+          // Pero la inercia de un trackpad puede seguir mandando eventos
+          // residuales por bastante rato, y eso mantenía el lock encendido
+          // indefinidamente (se sentía "trabado"). Por eso hay además un
+          // tope duro (wheelMaxLockMs): el lock se suelta sí o sí después
+          // de ese tiempo desde el disparo, pase lo que pase con la rueda.
+          if (!pagingLock) {
+            pagingLock = true;
+            pagingLockStartedAt = performance.now();
 
-          pagingLock = true;
+            // Dirección basada en el delta previsto
+            const delta = (self.deltaX || self.deltaY) || 0;
+            const dir = delta > 0 ? 1 : -1; // derecha = 1, izquierda = -1
 
-          // Dirección basada en el delta previsto
-          const delta = (self.deltaX || self.deltaY) || 0;
-          const dir = delta > 0 ? 1 : -1; // derecha = 1, izquierda = -1
+            const w = pageW();
+            const curr = Math.round(scroller.scrollLeft / w);
+            const target = clampIndex(curr + dir);
 
-          const w = pageW();
-          const curr = Math.round(scroller.scrollLeft / w);
-          const target = clampIndex(curr + dir);
+            // cancelamos inercia libre si había
+            v = 0;
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            killTween();
 
-          // cancelamos inercia libre si había
-          v = 0;
-          if (raf) { cancelAnimationFrame(raf); raf = 0; }
-          killTween();
+            goToIndex(target);
+          }
 
-          goToIndex(target);
-
-          // cooldown para que una sola rueda no dispare múltiples saltos
-          setTimeout(() => { pagingLock = false; }, wheelCooldownMs);
+          clearTimeout(pagingReleaseTimer);
+          const elapsed = performance.now() - pagingLockStartedAt;
+          const remaining = Math.max(0, wheelMaxLockMs - elapsed);
+          const releaseIn = Math.min(wheelCooldownMs, remaining);
+          pagingReleaseTimer = setTimeout(() => {
+            pagingLock = false;
+          }, releaseIn);
           return;
         }
 
@@ -170,9 +192,10 @@ export function useManifiestoGsap({
       scroller.removeEventListener("touchend", snapNow);
       window.removeEventListener("keydown", onKey);
       if (raf) cancelAnimationFrame(raf);
+      clearTimeout(pagingReleaseTimer);
       killTween();
     };
-  }, [pageCount, factor, friction, dur, snap, snapThreshold, wheelPaging, wheelCooldownMs]);
+  }, [pageCount, factor, friction, dur, snap, snapThreshold, wheelPaging, wheelCooldownMs, wheelMaxLockMs]);
 
   return { scrollerRef, index, setIndex };
 }

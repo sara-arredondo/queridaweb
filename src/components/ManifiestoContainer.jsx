@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Box, Typography, useTheme, useMediaQuery } from "@mui/material";
+import gsap from "gsap";
 import { useManifiestoGsap } from "../components/ManifiestoGsapController";
 
 /** ---------- helpers UI ---------- */
@@ -81,14 +82,14 @@ const SplitImageHalf = ({
   );
 };
 
-const Poem = ({ text, maxW = 560 }) => (
+const Poem = ({ text, maxW = 560, fontSize = { xs: 12, sm: 14, md: 16 } }) => (
   <Typography
     component="pre"
     sx={{
       m: 0,
       whiteSpace: "pre-wrap",
       fontFamily: '"Courier Prime", ui-monospace, Menlo, Consolas, monospace',
-      fontSize: { xs: 12, sm: 14, md: 16 },
+      fontSize,
       lineHeight: 1.6,
       textAlign: "left",
       maxWidth: maxW,
@@ -105,6 +106,7 @@ export default function ManifiestoContainer({
   poems = {},
   assets = {},
   page3Node = null,
+  page3NodeMobile = null,
   sizes = {},
 }) {
   const theme = useTheme();
@@ -136,6 +138,22 @@ export default function ManifiestoContainer({
     wheelCooldownMs,
   });
 
+  // Animación de entrada del texto estático (mobile)
+  const poemRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!(isMobile && mobileText) || !poemRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        poemRef.current,
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 1.1, ease: "power2.out", delay: 0.15 }
+      );
+    });
+
+    return () => ctx.revert();
+  }, [isMobile, mobileText]);
+
   if (isMobile && mobileText) {
 
   return (
@@ -145,25 +163,35 @@ export default function ManifiestoContainer({
         bgcolor: bg,
         color: fg,
         py: 6,
-        ml: 0,
+        // Alineado con el padding-left del rail del menú (NavBar: pl: 2)
+        pl: 3,
       }}
     >
-      
-      {/* TEXTO CONTINUO MOBILE */}
-      <Poem text={mobileText} maxW={720} />
 
-      {/* CORAZÓN */}
-      <Box sx={{ mb: 6, display: "flex", justifyContent: "center" }}>
-        <Box
-          component="img"
-          src={assets.corazon}
-          alt="Corazón"
-          sx={{
-            width: 220,
-            objectFit: "contain",
-          }}
+      {/* TEXTO CONTINUO MOBILE (con animación de entrada) */}
+      <Box ref={poemRef} sx={{ opacity: 0 }}>
+        <Poem
+          text={mobileText}
+          maxW={720}
+          fontSize={{ xs: 14, sm: 16, md: 16 }}
         />
       </Box>
+
+      {/* ANIMACIÓN FINAL (GSAP-driven, funciona con el dedo vía Pointer Events) */}
+      {(page3NodeMobile || page3Node) && (
+        <Box
+          sx={{
+            position: "relative",
+            width: "100%",
+            height: "55vh",
+            overflow: "hidden",
+            touchAction: "none",
+            my: 4,
+          }}
+        >
+          {page3NodeMobile || page3Node}
+        </Box>
+      )}
 
     </Box>
   );
